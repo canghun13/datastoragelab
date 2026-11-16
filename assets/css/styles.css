@@ -121,11 +121,12 @@ label { display: block; margin-bottom: .3rem; color: var(--ink-soft); font-size:
 .input-wrap span { position: absolute; top: 50%; right: .7rem; transform: translateY(-50%); color: var(--slate); font-size: .82rem; pointer-events: none; }
 input, select { width: 100%; border: 1px solid #bcccdc; border-radius: 8px; color: var(--ink); background: white; padding: .58rem .7rem; }
 .input-wrap input { padding-right: 3.65rem; }
-.ssd-unit-group { display: flex; min-width: 0; min-height: 44px; }
-.ssd-unit-group > input, .ssd-unit-group > .input-wrap { min-width: 0; flex: 1 1 auto; }
-.ssd-unit-group > input, .ssd-unit-group > .input-wrap input { border-radius: 8px 0 0 8px; }
+/* Keep numeric editing space; let the unit move below it in a narrow field. */
+.ssd-unit-group { display: flex; flex-wrap: wrap; gap: .35rem; min-width: 0; min-height: 44px; align-content: start; }
+.ssd-unit-group > input, .ssd-unit-group > .input-wrap { min-width: min(100%, 7.5rem); flex: 2 1 7.5rem; }
+.ssd-unit-group > input, .ssd-unit-group > .input-wrap input { border-radius: 8px; }
 .ssd-unit-group > .input-wrap input { width: 100%; }
-.ssd-unit-select, .ssd-unit-addon { flex: 0 0 108px; width: 108px; min-height: 44px; border: 1px solid #bcccdc; border-left: 0; border-radius: 0 8px 8px 0; background: #f7fafc; color: var(--ink-soft); }
+.ssd-unit-select, .ssd-unit-addon { flex: 1 1 4.75rem; width: auto; min-width: min(100%, 4.75rem); min-height: 44px; border: 1px solid #bcccdc; border-radius: 8px; background: #f7fafc; color: var(--ink-soft); }
 .ssd-unit-select { padding: .58rem 1.5rem .58rem .65rem; }
 .ssd-unit-addon { display: inline-flex; align-items: center; padding: .58rem .7rem; font-size: .82rem; font-weight: 700; }
 .ssd-unit-group:focus-within { outline: 3px solid #f59e0b; outline-offset: 3px; border-radius: 8px; }

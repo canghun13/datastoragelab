@@ -79,6 +79,10 @@ check(/\.form-card\[data-tool="cmr"\]\s*\+\s*\.results\s+table\s*\{[^}]*width\s*
 check(/data-tool="cmr"[^\n]*nth-child\(1\)[^}]*width\s*:\s*22%/.test(nasToolCss) && /data-tool="cmr"[^\n]*nth-child\(2\)[^}]*width\s*:\s*30%/.test(nasToolCss) && /data-tool="cmr"[^\n]*nth-child\(3\)[^}]*width\s*:\s*48%/.test(nasToolCss), 'CMR vs SMR mobile columns must retain area, requirement, and why allocation');
 const ssdHub = '/tools/ssd-endurance/';
 const ssdTools = ['ssd-endurance-lifespan-calculator','tbw-dwpd-converter','nas-ssd-cache-endurance-planner','vm-container-ssd-endurance-planner','ssd-remaining-endurance-planner'];
+check(/\.ssd-unit-group\s*\{[^}]*flex-wrap:\s*wrap/.test(nasToolCss), 'SSD unit groups must wrap instead of crushing numeric input space');
+check(/\.ssd-unit-group\s*>\s*input[^}]*min-width:\s*min\(100%,\s*7\.5rem\)/.test(nasToolCss), 'SSD numeric controls must retain minimum editing space');
+check(!/\.ssd-unit-select,\s*\.ssd-unit-addon\s*\{[^}]*108px/.test(nasToolCss), 'SSD units must not monopolize a narrow field with a fixed 108px width');
+for (const slug of ssdTools) check(file(`tools/ssd-endurance/${slug}/index.html`).includes('styles.css?v=20261116'), `${slug}: SSD readable-input stylesheet cache key missing`);
 check(file('partials/header.html').includes(`href="${ssdHub}"`), 'Header Tools menu is missing SSD Endurance');
 check(file('tools/index.html').includes(`href="${ssdHub}"`), 'Tools directory is missing SSD Endurance');
 check(file('guides/index.html').includes('/guides/ssd-endurance-for-nas-cache-vms-backups/'), 'Guides index is missing G11');
