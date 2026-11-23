@@ -569,6 +569,30 @@ check(!baseBackupAudit3.converges && !baseBackupAudit3.ready && baseBackupAudit3
 const baseBackupAudit4 = calculateBaseBackup({basePayloadGB:100,throughputMBs:100,walRateGBHour:0,copies:2,targetFreeGB:250,reservePercent:20}).result;
 check(baseBackupAudit4.ready && close(baseBackupAudit4.totalTargetGB,200) && close(baseBackupAudit4.headroomGB,0), 'Base backup multi-copy exact boundary failed');
 check(calculateBaseBackup({basePayloadGB:1,throughputMBs:0,walRateGBHour:0,copies:1,targetFreeGB:1,reservePercent:0}).errors?.throughputMBs, 'Base backup accepted zero throughput');
+const postgresqlEvidenceCases = [
+  [calculateVacuum, {currentHeapGB:800,currentIndexGB:240,rewrittenHeapGB:560,rebuiltIndexGB:210,concurrentGrowthGB:30,freeDiskGB:1000,reservePercent:15}, ['currentIndexGB','rebuiltIndexGB','concurrentGrowthGB','reservePercent']],
+  [calculateIndex, {operation:'concurrent',newIndexGB:180,indexesAtOnce:1,tempWorkGB:60,writeGrowthGB:20,freeDiskGB:400,reservePercent:15}, ['tempWorkGB','writeGrowthGB','reservePercent']],
+  [calculateWal, {walRateGBHour:18,existingRetainedGB:40,lagHours:12,walDiskGB:500,slotCapGB:300,reservePercent:20}, ['existingRetainedGB','lagHours','slotCapGB','reservePercent']],
+  [calculateBaseBackup, {basePayloadGB:1200,throughputMBs:180,walRateGBHour:24,copies:1,targetFreeGB:2000,reservePercent:15}, ['walRateGBHour','reservePercent']]
+];
+for (const [calculate, input, zeroFields] of postgresqlEvidenceCases) {
+  for (const key of Object.keys(input).filter((key) => key !== 'operation')) {
+    for (const missing of ['', '   ', null, undefined, NaN, Infinity, -Infinity]) {
+      const output = calculate({...input, [key]: missing});
+      check(output.errors?.[key] && !output.result, `${calculate.name}: ${key} accepted missing/non-finite evidence ${String(missing)}`);
+    }
+  }
+  for (const key of zeroFields) check(Boolean(calculate({...input, [key]:0}).result), `${calculate.name}: explicit permitted zero rejected for ${key}`);
+}
+const vacuumReserve80 = calculateVacuum({...postgresqlEvidenceCases[0][1], reservePercent:80}).result;
+check(close(vacuumReserve80.usableFreeGB,200) && close(vacuumReserve80.headroomGB,-600) && !vacuumReserve80.ready, 'VACUUM 80% reserve literal failure changed');
+const vacuumReserve0 = calculateVacuum({...postgresqlEvidenceCases[0][1], reservePercent:0}).result;
+check(vacuumReserve0.usableFreeGB===1000 && vacuumReserve0.headroomGB===200 && vacuumReserve0.ready, 'VACUUM explicit zero reserve literal result changed');
+check(calculateVacuum({...postgresqlEvidenceCases[0][1], reservePercent:''}).errors?.reservePercent, 'VACUUM missing reserve became a false pass');
+const walExplicitUncapped = calculateWal({...postgresqlEvidenceCases[2][1], slotCapGB:0}).result;
+check(!walExplicitUncapped.slotCapEnabled && walExplicitUncapped.hoursToSlotCap===Infinity, 'WAL explicit zero no-cap contract changed');
+check(calculateWal({...postgresqlEvidenceCases[2][1], slotCapGB:''}).errors?.slotCapGB, 'WAL absent cap became explicit uncapped evidence');
+for (const slug of postgresqlTools) check(file(`tools/postgresql-storage/${slug}/index.html`).includes('postgresql-storage-tools.mjs?v=20261123'), `${slug}: missing PostgreSQL evidence lifecycle cache marker`);
 for (const path of expected.filter((page) => /storage-needs\/(annual|creator|computer|small-office|media-library)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
 for (const path of expected.filter((page) => /nas-configuration\/(nas-bay|raid-capacity|raid-protection|nas-expansion|hdd-vs|cmr-vs)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
 for (const path of expected.filter((page) => /backup-planning\/(3-2-1|local-cloud|backup-retention|snapshot|offsite|backup-frequency|recovery-time|backup-verification)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
