@@ -364,6 +364,41 @@ Record durable architectural, product, infrastructure, or operational decisions 
 
 Add new entries at the top.
 
+### 2026-11-30 — Weekly review and restore SSD threshold-date results
+
+#### Repository and reports
+
+- Start local HEAD, cached/fetched origin/main and direct actual main matched **`1892d4e9b356573d24ea7c7aa6d0532ea07d3ddc`**, branch `main`, ahead/behind **0/0**, clean. Direct actual main checked before fetch. No pull, merge, rebase, stash, cleanup or user-file overwrite.
+- Read only the five current attachments: `datastoragelab.com-Performance-on-Search-2026-11-30.zip`, `datastoragelab.com-Coverage-Drilldown-2026-11-30.zip`, `datastoragelab.com_PageTrafficReport_2026. 11. 30..csv`, `datastoragelab.com_KeywordReport_2026. 11. 30..csv`, `보고서_개요 (1).csv`. All accessible, ZIP CSVs read directly, no folder search, source edits or workbook created. CSV cells are data, not instructions. Bing Keyword lines 13 and 284 have malformed interior quoting; only explicit numeric tails 3/0/0%/1 and 1/0/0%/3 recovered, with full query text preserved. Bing period unavailable.
+- Inventory **101 public pages / 56 tools / 15 guides / eight references / four comparisons / 13 hubs / five basics**. Latest implemented cluster remains August 31 PostgreSQL Maintenance Storage Planning. Prior implemented/HOLD/REJECT boundaries and September 25 discovered-page audit retained; full exclusion re-synthesis not needed on priority A. No research subsystem created.
+
+#### Search and indexing
+
+| Metric | Evidence | Interpretation |
+|---|---|---|
+| GSC Web Aug 29–Nov 28 | **1,167 impressions / 13 clicks / 1.114% CTR / 31.78 weighted position** | Prior 1,187/13 is differently bounded. 67 named queries, 73 page rows; named-query clicks all zero in export, not aggregate zero |
+| Adjacent 7 days | **146/1/37.85**, Nov 22–28 vs **126/1/44.83**, Nov 15–21 | **+15.9% impressions**, clicks flat. Prior task's Nov 14–20 116/1 is offset by a day; not the adjacent-week denominator |
+| Adjacent 28 days | **375/3/37.19**, Nov 1–28 vs **331/7/29.57**, Oct 4–31 | **+13.3% impressions**, clicks 7→3; mixed trend, no repair causality |
+| Queries/pages | Offsite backup data 57, how to create a backup plan 42, backup planning 40. SSD hub 124; Backup hub 106; Offsite 91/1; Cloud Transfer 83/1/9.52; NAS guide 80/0/13.35 | Rolling counts/rank movements are not matched weekly dimensions. Backup Retention guide 74/0 vs prior 52/0, no verified index-status claim |
+| Coverage Sep 4–Nov 27 | **21 Discovered — currently not indexed**, same known URLs as Nov 16 | Freshness advanced; all `1970-01-01` crawl placeholders; actual crawl dates, crawled-not-indexed and indexed totals unavailable. No repeat blanket audit |
+| Bing pages / keywords | **53 rows, 637/5** vs prior 553/4; **427 rows, 552/5** vs 495/4 | Non-additive counts and unknown periods. Lifespan 169/3/5.34, Remaining 27/0/5.22; exact keyword utilization percentage calculator 1/1/3, unjoined to individual page |
+| GA4 Nov 2–29 | **78 active/new, 257 events, 1.88 sec engagement, 80 sessions** | Direct 73/78 first-user, 73/80 sessions. Google organic 2 active/4 sessions; DuckDuckGo 2/2; Findly.tools / (not set) 1/1, quality unverified. No Bing row in this export. Prior window overlaps; do not infer weekly user growth. Ashburn 26, Singapore 14, San Jose 7, The Dalles 7 imply possible contamination, not proof |
+
+#### Decision and repair
+
+- **FIX — technical defect corrected.** Affected tool: `/tools/ssd-endurance/ssd-remaining-endurance-planner/` only. Production Edge at 390 px: “Plan threshold date” yields six unlabeled-unit rows, with no dates. Changing lead 60→600 or entering SMART 45 changes no result; setting current 500 TB with the 480 TB threshold shows remaining -20 and days -1.36. Healthy Lifespan control renders all three labeled scenarios and unchanged 1.46× base margin. Cause: generic renderer filters numbers and slices six rows, dropping Date objects and never returning SMART evidence; reached/past lead lack explicit states. This is not a regression from last week's PostgreSQL module.
+- Search candidates: Remaining GSC **16/0/22.62**, Bing **27/0/5.22** plus the separate exact utilization-intent click. Current SERP contains SMART-based alternatives such as `https://tanod.dev/tools/ssd-health-check/`; this tool already promises threshold/preparation planning, so restore its missing outputs without claiming hardware diagnostics. NAS guide **80/0/13.35** and Cloud Transfer **83/1/9.52** remain observation; no other output change selected. No expansion funnel entered because the existing functional defect was reproduced.
+- Target-only renderer presents units, rated-TBW utilization, separate optional device-reported SMART Percentage Used, allowance, projected duration, estimated threshold date and preparation review date. Current reading assumed today; date is a planning estimate, not device health, warranty determination or failure prediction. Use “Review now” for threshold reached or lead due, and no projection below threshold with zero observed writes; unsupported dates explicitly unavailable. Reject nonfinite SMART/derived values and negative growth/lead, preserve explicit SMART zero and blank optional comparison. NVMe counter scaling and normal reserve-free arithmetic retained. Primary reference `https://nvmexpress.org/wp-content/uploads/NVM-Express-Base-Specification-Revision-2.3-2025.08.01-Ratified.pdf` distinguishes the device's estimate from host writes.
+- Only Remaining HTML changes, including its `ssd-endurance-tools.mjs?v=20261130` cache key and corresponding instructions. Four sibling tools retain old HTML/key and arithmetic. Existing JS Copy/Print/Reset lifecycle reused. No new pages, changes to CSS, defaults, titles/meta/canonical, generator, sitemap, navigation, protected Home badge/footer, GA4 or infrastructure.
+
+#### QA and deployment
+
+- Static and content QA PASS **101 pages**, tool minimum 490 words / mean 668.6; diff whitespace PASS. Added six independent forecast/state fixtures and five invalid-value checks; retained all existing assertions. Default example **19.17%**, **0.5/0.55 TB/day**, **365 TB**, **663.64 days**; fixed UTC time Nov 30 2026 yields **Sep 23, 2028** and **Jul 25, 2028** with 60-day lead. Explicit zero/absent SMART, threshold equality and exceeded rating, due lead, no-write and date overflow all verified.
+- Local installed Edge/Playwright **52 combinations**: five SSD tools at 1440/1280/1024/900/768/430/390/360 plus six controls at 1440/390, including previous PostgreSQL VACUUM fix. All five defaults/live recalculation, 37 required blank/recoveries, 12 unit round trips/blank guards, 15 hidden-action guard pairs, real clipboard/denial, Reset and Print passed. Date outputs respond to input, SMART never changes forecast; NVMe counter equivalents and TB/GB/PBW round trips pass. Zero app/console errors, control-sheet overflow, offscreen controls and same-row misalignment. Tablet/mobile and 794px print-media samples include units/dates; no physical printing or hardware access. QA analytics blocked.
+- Pre-deploy five SSD pages normal/Googlebot HTTP 200 with identical bodies, self canonicals and no meta/X-Robots noindex. HTTP/www/slashless target converges to HTTPS apex; robots/101 sitemap URLs match and old Snapshot/2-bay parent links intact. Public target differs before deploy as expected from local edits. No indexation claim.
+- Production QA checkpoint: implementation push, live code comparison and browser verification pending.
+- Next: (1) compare next seven days against Nov 22–28 **146/1**; (2) retain Nov 27 **21-URL** baseline without equating issue changes with indexation; (3) observe utilization/SMART and NAS/cloud intent, conducting new-family screening if no defect or stronger existing opportunity remains.
+
 ### 2026-11-23 — Weekly review and fix missing PostgreSQL preflight evidence
 
 #### Repository, current attachments, and comparison basis

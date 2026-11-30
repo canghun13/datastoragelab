@@ -19,7 +19,11 @@ export const distributeWritesPerDrive = (totalGBDay, layout, drives, shares = []
 };
 export const nvmeDataUnitsToTB = (units) => num(units) * 512000 / 1e12;
 export const calculateMeasuredWriteRate = (previousTB, currentTB, days) => (num(currentTB) - num(previousTB)) / num(days);
-export const calculateThresholdDate = (days) => finite(days) && days >= 0 ? new Date(Date.now() + days * 86400000) : null;
+export const calculateThresholdDate = (days, now = Date.now()) => {
+  if (!finite(days) || days < 0) return null;
+  const date = new Date(now + days * 86400000);
+  return finite(date.getTime()) ? date : null;
+};
 export const formatWriteVolume = (tb) => finite(tb) ? `${tb >= 1 ? tb.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' TB' : (tb * 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' GB'}` : 'Not available';
 export const formatDuration = (years) => years === null ? 'Write evidence required' : finite(years) ? `${years.toLocaleString(undefined, { maximumFractionDigits: 1 })} years` : 'Not available';
 const status = (margin) => margin >= 1.25 ? 'Pass' : margin >= 1 ? 'Marginal' : 'Insufficient';
@@ -93,14 +97,62 @@ export function calculateRemaining(input) {
   ['rated','capacity','previous','current','days','threshold','growth','lead'].forEach((key) => { const error = clean(input, key, key, key === 'growth' || key === 'lead' ? -1 : 0); if (error) errors[key] = error; });
   if (num(input.threshold) > 100) errors.threshold = 'Threshold cannot exceed 100%.';
   if (num(input.current) < num(input.previous)) errors.current = 'Counter reset or unit mismatch: current value is lower.';
-  if (input.smart && (num(input.smart) < 0 || num(input.smart) > 255)) errors.smart = 'SMART Percentage Used must be 0–255.';
+  if (provided(input.smart) && (!finite(num(input.smart)) || num(input.smart) < 0 || num(input.smart) > 255)) errors.smart = 'SMART Percentage Used must be 0–255.';
+  if (num(input.growth) < 0) errors.growth = 'Expected write growth cannot be negative.';
+  if (num(input.lead) < 0) errors.lead = 'Replacement preparation lead cannot be negative.';
   if (Object.keys(errors).length) return { errors };
   const rated = normalizeEnduranceToTBW(input.rated, input.enduranceUnit), capacity = normalizeCapacityToGB(input.capacity, input.capacityUnit);
-  const previous = input.unit === 'units' ? nvmeDataUnitsToTB(input.previous) : num(input.previous), current = input.unit === 'units' ? nvmeDataUnitsToTB(input.current) : num(input.current), measured = calculateMeasuredWriteRate(previous, current, input.days), future = measured * (1 + num(input.growth) / 100), threshold = rated * num(input.threshold) / 100, remaining = threshold - current, days = future > 0 ? remaining / future : null;
-  return { result: { measured, future, dwpd: measured * 1000 / capacity, usage: current / rated * 100, remaining, days, date: calculateThresholdDate(days), prepare: calculateThresholdDate(days === null ? NaN : days - num(input.lead)), exceeded: current > rated } };
+  if (!finite(rated)) return { errors: { rated: 'Rated endurance exceeds the supported numeric range.' } };
+  if (!finite(capacity)) return { errors: { capacity: 'Capacity exceeds the supported numeric range.' } };
+  const previous = input.unit === 'units' ? nvmeDataUnitsToTB(input.previous) : num(input.previous);
+  const current = input.unit === 'units' ? nvmeDataUnitsToTB(input.current) : num(input.current);
+  if (!finite(previous)) return { errors: { previous: 'Previous counter exceeds the supported numeric range.' } };
+  if (!finite(current)) return { errors: { current: 'Current counter exceeds the supported numeric range.' } };
+  const measured = calculateMeasuredWriteRate(previous, current, input.days);
+  const future = measured * (1 + num(input.growth) / 100);
+  const dwpd = measured * 1000 / capacity, usage = current / rated * 100;
+  if (![measured, future, dwpd, usage].every(finite)) return { errors: { current: 'These values exceed the supported numeric range for the write rate or utilization.' } };
+  const remaining = rated * (num(input.threshold) / 100) - current;
+  const reached = remaining <= 0;
+  const days = reached ? 0 : future > 0 ? remaining / future : null;
+  const prepareNow = reached || (days !== null && days <= num(input.lead));
+  const now = Date.now();
+  return { result: { measured, future, dwpd, usage, remaining, days,
+    date: reached ? null : calculateThresholdDate(days, now),
+    prepare: prepareNow || days === null ? null : calculateThresholdDate(days - num(input.lead), now),
+    prepareNow, reached, exceeded: current > rated, smart: provided(input.smart) ? num(input.smart) : null } };
+}
+
+function renderRemaining(node, result) {
+  const amount = (value) => value.toLocaleString(undefined, value !== 0 && Math.abs(value) < .01
+    ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: 2 });
+  const date = (value) => value?.toLocaleDateString('en-US', { dateStyle: 'medium' }) ?? 'Outside supported date range';
+  const rows = [
+    ['Measured host writes', `${amount(result.measured)} TB/day`],
+    ['Projected host writes', `${amount(result.future)} TB/day`],
+    ['Measured drive writes per day', `${amount(result.dwpd)} DWPD`],
+    ['Rated TBW used (host writes ÷ rated TBW)', `${amount(result.usage)}%`],
+    ['SMART Percentage Used (device-reported)', result.smart === null ? 'Not entered' : `${amount(result.smart)}%`],
+    ['Write allowance to planning threshold', result.remaining < 0
+      ? `Exceeded by ${amount(-result.remaining)} TB` : `${amount(result.remaining)} TB`],
+    ['Time to planning threshold', result.reached ? 'Already reached' : result.days === null ? 'No measured write rate'
+      : finite(result.days) ? `${amount(result.days)} days` : 'Outside supported range'],
+    ['Estimated threshold date', result.reached ? 'Already reached at current reading' : result.days === null ? 'Not projected' : date(result.date)],
+    ['Preparation review date', result.prepareNow ? 'Review now' : result.days === null ? 'Not projected' : date(result.prepare)]
+  ];
+  node.querySelector('[data-result-title]').textContent = result.reached ? 'Planning threshold reached'
+    : result.days === null ? 'No threshold-date forecast' : 'Write trend and planning dates';
+  node.querySelector('[data-result-summary]').textContent = `${result.exceeded ? 'Current host writes exceed the rated TBW. ' : ''}Rated TBW used and SMART Percentage Used are separate measures. Planning dates assume the current reading is from today and are not failure predictions.`;
+  node.querySelector('[data-result-rows]').replaceChildren(...rows.map(([label, value]) => {
+    const row = document.createElement('tr'), heading = document.createElement('th'), cell = document.createElement('td');
+    heading.scope = 'row'; heading.textContent = label; cell.textContent = value;
+    row.append(heading, cell); return row;
+  }));
+  node.hidden = false;
 }
 
 const render = (node, result, type) => {
+  if (type === 'remaining') return renderRemaining(node, result);
   const rows = type === 'lifespan' ? result.scenarios.map((s) => `<tr><th>${s.name} WAF</th><td>${formatDuration(s.years)}</td><td>${formatWriteVolume(s.required)}</td><td>${s.margin === null ? 'Not applicable' : s.margin.toFixed(2) + '×'}</td></tr>`).join('') : Object.entries(result).filter(([,v]) => typeof v === 'number').slice(0, 6).map(([key, value]) => `<tr><th>${key.replace(/([A-Z])/g, ' $1')}</th><td>${Number.isFinite(value) ? value.toLocaleString(undefined,{maximumFractionDigits:2}) : 'Not available'}</td></tr>`).join('');
   node.hidden = false; node.querySelector('[data-result-title]').textContent = result.status ? `${result.status} endurance outlook` : 'Converted endurance metrics'; node.querySelector('[data-result-summary]').textContent = result.exceeded ? 'Current writes exceed the rated TBW. Treat the estimate as a planning warning, not a physical failure prediction.' : type === 'lifespan' ? `Reserve retains ${(result.remaining - result.usable).toLocaleString(undefined,{maximumFractionDigits:2})} TB; results compare each scenario with ${result.usable.toLocaleString(undefined,{maximumFractionDigits:2})} TB of usable endurance.` : 'Results use decimal GB and TB. Review measured writes and vendor documentation before purchase or replacement.'; node.querySelector('[data-result-rows]').innerHTML = rows;
   if (type === 'lifespan' && result.scenarios[1].margin === null) {

@@ -370,7 +370,25 @@ for (const [changes, usable, required, headroom, expectedStatus] of [
 check(calculateLifespan({...lifespanAudit,existing:''}).result?.usable===480, 'Optional blank existing host writes must keep its documented zero default');
 check(calculateConverter({...enduranceCases[1][2],waf:''}).result?.logical===null, 'Optional blank converter WAF must remain unavailable, not required');
 check(calculateRemaining({...remainingUnitAudit,smart:''}).result, 'Optional blank SMART observation must remain optional');
-for (const slug of ssdTools) check(file(`tools/ssd-endurance/${slug}/index.html`).includes('ssd-endurance-tools.mjs?v=20261109'), `${slug}: SSD evidence/state fix cache marker missing`);
+for (const slug of ssdTools) {
+  const version = slug === 'ssd-remaining-endurance-planner' ? '20261130' : '20261109';
+  check(file(`tools/ssd-endurance/${slug}/index.html`).includes(`ssd-endurance-tools.mjs?v=${version}`), `${slug}: current SSD module cache marker missing`);
+}
+const remainingForecast = calculateRemaining(remainingUnitAudit).result;
+check(Math.abs(remainingForecast.usage-19.166666666666668)<1e-9 && remainingForecast.measured===.5 && remainingForecast.future===.55 && remainingForecast.remaining===365 && Math.abs(remainingForecast.days-663.6363636363636)<1e-9 && remainingForecast.smart===20 && remainingForecast.date instanceof Date && remainingForecast.prepare instanceof Date && Math.abs((remainingForecast.date-remainingForecast.prepare)/86400000-60)<1e-8, 'Remaining default forecast/lead/SMART evidence is incorrect');
+const remainingDue = calculateRemaining({...remainingUnitAudit,lead:664,smart:0}).result;
+check(remainingDue.prepareNow && remainingDue.prepare===null && remainingDue.smart===0, 'Remaining preparation due boundary or explicit SMART zero failed');
+const remainingReached = calculateRemaining({...remainingUnitAudit,previous:480,current:480}).result;
+check(remainingReached.reached && remainingReached.days===0 && remainingReached.date===null && remainingReached.prepareNow, 'Remaining exact threshold with zero write rate failed');
+const remainingExceeded = calculateRemaining({...remainingUnitAudit,current:620}).result;
+check(remainingExceeded.reached && remainingExceeded.exceeded && remainingExceeded.remaining===-140 && remainingExceeded.days===0, 'Remaining crossed threshold or rated-TBW warning failed');
+const remainingFlat = calculateRemaining({...remainingUnitAudit,current:100,smart:''}).result;
+check(remainingFlat.days===null && remainingFlat.date===null && remainingFlat.prepare===null && !remainingFlat.prepareNow && !remainingFlat.reached && remainingFlat.smart===null, 'Remaining zero rate or absent SMART was misrepresented');
+const remainingFar = calculateRemaining({...remainingUnitAudit,days:1e20}).result;
+check(remainingFar.days>1e20 && remainingFar.date===null && !remainingFar.reached, 'Remaining unsupported calendar date must not render an invalid date');
+for (const [key,value] of [['smart','not a number'],['smart',256],['growth',-.5],['lead',-.5],['current',1e308]]) {
+  check(calculateRemaining({...remainingUnitAudit,[key]:value}).errors?.[key], `Remaining accepted invalid ${key} evidence`);
+}
 const fieldCases = [
   ['cards', calculateCards, { cameras:2, photos:2500, photoMB:48, videoMinutes:30, bitrate:400, slots:2, cardGB:128, usable:93, reserve:10, spares:1 }],
   ['offload', calculateOffload, { dataGB:420, cards:8, readers:2, readerSpeed:180, destinations:2, destinationSpeed:500, verify:'reread', verifySpeed:450, efficiency:80 }],

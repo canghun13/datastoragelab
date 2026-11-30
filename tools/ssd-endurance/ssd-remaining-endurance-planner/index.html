@@ -18,7 +18,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SSD Remaining Endurance Planner","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://datastoragelab.com/tools/ssd-endurance/ssd-remaining-endurance-planner/"}</script>
 <script defer src="/assets/js/components.js?v=20260730">
 </script>
-<script type="module" src="/assets/js/ssd-endurance-tools.mjs?v=20261109">
+<script type="module" src="/assets/js/ssd-endurance-tools.mjs?v=20261130">
 </script>
 </head>
 <body>
@@ -81,7 +81,7 @@
 <div class="field">
 <label for="smart">SMART Percentage Used</label>
 <div class="ssd-unit-group"><input id="smart" name="smart" type="number" min="0" max="255"><span class="ssd-unit-addon">%</span></div>
-<p class="helper">Optional; compare with vendor documentation.</p>
+<p class="helper">Optional device-reported wear estimate, separate from rated TBW used.</p>
 <p class="error" data-error="smart">
 </p>
 </div>
@@ -147,15 +147,15 @@
 </div>
 <div data-content-section="method">
 <h2>How the calculation works</h2>
-<p>NVMe data units convert to decimal TB by multiplying units by 512,000 bytes and dividing by one trillion. The measured rate is current TB minus previous TB, divided by days. Future daily writes grow that rate by the stated percentage. Threshold TB equals rated TBW times the threshold percentage. Remaining TB is threshold TB minus current writes. Days to threshold divide remaining TB by future daily TB; the preparation date subtracts the lead time.</p>
+<p>NVMe Data Units Written convert to decimal TB by multiplying the reported counter by 512,000 bytes and dividing by one trillion. The measured rate is current TB minus previous TB, divided by days. Future daily writes grow that rate by the stated percentage. Rated TBW used is current host writes divided by rated TBW, expressed as a percent. SMART Percentage Used is a separate device-reported estimate and does not change the forecast. Threshold TB equals rated TBW times the threshold percentage. Days to threshold divide the remaining allowance by projected daily writes. The date assumes the current reading was taken today; the preparation date subtracts the lead time.</p>
 </div>
 <div data-content-section="interpret">
 <h2>How to interpret the results</h2>
-<p>A zero measured rate means there is no evidence for a threshold-date projection, not that the drive has infinite endurance. A counter lower than the previous reading is flagged as a reset or unit mismatch. If current writes exceed rated TBW, the planner continues to report the condition as a warning. Compare the rate with upcoming backup, cache, VM, and logging changes before acting. A date is best used to schedule another measurement and a replacement decision review.</p>
+<p>A zero measured rate below the planning threshold does not support a date forecast. If the current reading has reached the threshold, or the forecast is within your preparation lead time, the planner shows “Review now.” A lower second counter points to a reset or unit mismatch. A reading above rated TBW remains a planning warning, not a failure prediction. Compare the rate with upcoming backup, cache, VM, and logging changes before acting.</p>
 </div>
 <div data-content-section="example">
 <h2>Worked example</h2>
-<p>Suppose a 600 TBW, 1,000 GB drive rises from 100 TB to 115 TB in 30 days. Its measured rate is 0.5 TB per day, or 500 GB per day and 0.5 DWPD. With 10 percent expected growth and an 80 percent threshold, remaining threshold allowance is 365 TB. The model estimates about 664 days to that threshold. A 60-day preparation lead moves the procurement review earlier.</p>
+<p>Suppose a 600 TBW, 1,000 GB drive rises from 100 TB to 115 TB in 30 days. It has used 19.17% of rated TBW, at a measured rate of 0.5 TB per day, or 0.5 DWPD. With 10% expected growth and an 80% threshold, remaining allowance is 365 TB. The model estimates about 664 days to the threshold and about 604 days to the preparation review with a 60-day lead.</p>
 </div>
 <div data-content-section="limits">
 <h2>Assumptions and limitations</h2>
