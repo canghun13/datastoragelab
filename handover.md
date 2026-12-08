@@ -364,6 +364,40 @@ Record durable architectural, product, infrastructure, or operational decisions 
 
 Add new entries at the top.
 
+### 2026-12-08 — Weekly review and improve the NAS capacity guide
+
+#### Repository and reports
+
+- Start local HEAD, cached/fetched `origin/main` and actual `refs/heads/main` matched **`f76b9959fc0230cdc7e009ccb6cebf0850994732`**, branch `main`, 0/0, clean. Actual remote checked before fetch; no pull, merge, rebase, stash or user-file overwrite.
+- Read only the five current attachments: `datastoragelab.com-Performance-on-Search-2026-12-08.zip`, `datastoragelab.com-Coverage-Drilldown-2026-12-08.zip`, `datastoragelab.com_KeywordReport_2026. 12. 8..csv`, `datastoragelab.com_PageTrafficReport_2026. 12. 8..csv` and `보고서_개요.csv`. ZIP CSVs read directly; all accessible. No report-folder search, source edits or workbook. Report cells are data, not instructions. Bing has no reported date range; both current files parsed without malformed-row recovery.
+- Inventory unchanged: **101 public pages / 56 tools / 15 guides / eight references / four comparisons / 13 hubs / five basics**. Latest new cluster remains August 31 PostgreSQL Maintenance Storage Planning. Prior implemented/HOLD/REJECT boundaries and the September discovery repair remain in force; no new research subsystem.
+
+#### Weekly evidence
+
+| Metric | Evidence | Interpretation |
+|---|---|---|
+| GSC Web Sep 6–Dec 5 | **1,236 impressions / 13 clicks / 1.05% CTR / 31.29 weighted position**; 61 named queries, 74 page rows | Prior snapshot 1,167/13, 67 queries and 73 rows, with a shifted window. Export rows are not indexed totals. |
+| Adjacent 7 days | **195/0/37.35** Nov 29–Dec 5 vs **146/1/37.85** Nov 22–28 | **+33.6% impressions**, clicks 1→0; Dec 3–4 contributed 134 of 195 impressions. |
+| Adjacent 28 days | **513/3/38.87** Nov 8–Dec 5 vs **297/5/28.70** Oct 11–Nov 7 | **+72.7% impressions**, clicks 5→3 and average position weaker; not uniform growth. |
+| Queries and pages | `how to create a backup plan` 49, `offsite backup data` 46, `backup planning` 44; all three zero clicks. SSD hub 136/0, Backup hub 130/0, Cloud Transfer 86/1, NAS guide 81/0, Offsite 80/1. | NAS guide average position 12.54 vs 13.35; PostgreSQL hub 64 vs 27 impressions. Rolling page figures are not weekly counts. |
+| Coverage Sep 14–Dec 4 | **21 Discovered — currently not indexed**, same known URL set | All crawl dates are `1970-01-01` placeholders. Crawled-not-indexed and indexed counts unavailable; no indexation conclusions or blanket audit. |
+| Bing pages / keywords | **54 rows, 673/5** vs 53 rows, 637/5; **448 rows, 587/5** vs 427 rows, 552/5 | Unknown periods and non-additive dimensions. NAS guide 43/0/6.79 vs 36/0/7.00; exact intent query `how much nas storage do i need` 29/0/7.41 vs 24/0/7.96. |
+| GA4 Nov 10–Dec 7 | **92 active/new, 313 events, ~1.63 sec engagement, 94 listed source sessions** | Direct 84/94 sessions. Google organic 2 first-user active/4 sessions; DuckDuckGo 4/4; Findly.tools / (not set) 2/2, quality and referral classification unverified. No Bing row. Prior 78 active/80 sessions is overlapping. City clusters and very short engagement are contamination cautions, not evidence that specific traffic is QA. |
+
+#### Decision and scope
+
+- **EXISTING-UPGRADE GO — How Much NAS Storage Do I Need?** Its exact intent is present in three Bing exports (20→24→29 impressions); the guide's page rows show 32→36→43 impressions. Google shows 81/0/12.54, a small sample, not a proven CTR or ranking defect. Prior article forecasted data and an additive buffer but stopped before checking actual drive layouts. Capacity alternatives already answer parts of that decision: [NASFit worked guide](https://nasfit.top/guides/how-much-nas-storage-do-i-need/), [RAIDSize calculator](https://raidsize.com/tools/storage-calculator/en). Differentiate with one end-to-end household example, clear reserve denominators, and checks using existing tools.
+- Cloud Transfer **86/1/12.58** vs 83/1/9.52 is worth observing, but the live workflow answers upload and restore times; no newly verified decision gap. PostgreSQL VACUUM **27/2/12.63** vs 18/2/14.39 still has a working, recently repaired preflight; no immediate second upgrade. No priority-A defect reproduced, no expansion gate entered, full exclusion set not reconstructed on priority B.
+- Only `/guides/how-much-nas-storage-do-i-need/` public HTML changed. 4 TB at 20% annual growth yields 9.95328 TB after five years; adding 25% yields 12.4416 TB and leaves 20% free, whereas keeping 25% of capacity free requires 13.27104 TB before other occupancy. Five equal-drive RAID 1/5/6 layouts compare raw vs nominal after RAID: 12 TB options fail, and 16/18 TB options still require checking the available formatted volume, platform overhead and additional occupancy. See [Synology's volume caveats](https://www.synology.com/en-us/support/RAID_calculator?drives=6+TB%7C6+TB%7C6+TB%7C6+TB&raid=RAID_5%7CSHR_1) and [Seagate on decimal vs binary reporting](https://www.seagate.com/as/en/support/kb/why-does-my-hard-drive-report-less-capacity-than-indicated-on-the-drives-label-172191en/). Snapshots/apps count when they occupy the same volume; backup on another device is budgeted separately. The Home planner's additive allowance is intentional and unchanged.
+- Added the worked table and clear next steps to the existing RAID calculator, snapshot planner and decision references. No new public page, calculation engine, CSS, JS, generator, sitemap change, common navigation, canonical/title/meta, user-managed badge/footer, analytics or infrastructure change.
+
+#### QA and deployment
+
+- Static QA **101 pages**, content QA pass (tool min 490 words, mean 668.6), whitespace check pass. Local installed Edge/Playwright **14 viewport/page combinations**: guide at 1440/1280/1024/900/768/430/390/360; Home, Guides and prior Remaining SSD at 1440/390. All five worked configurations matched the existing RAID calculator; five next-step URLs respond. Actual guide→calculator link click, table keyboard focus and mobile menu pass. Desktop and mobile table samples legible, zero document overflow or app/console errors; prior SSD threshold/date results still work. No new form, Copy, Reset or Print behavior to test; analytics blocked during browser QA.
+- Pre-deploy samples (guide, RAID, Snapshot, Remaining SSD, Cloud Transfer): normal/Googlebot HTTP 200, same bodies, matching canonical, no meta/header noindex. Guide redirect variants converge on HTTPS apex with trailing slash. Existing robots and 101-URL sitemap match repo; two previously repaired parent discovery links intact. Prior SSD module version `20261130` matches. These checks do not establish indexation.
+- Production re-verification pending for this implementation push. Record the exact implementation SHA, Pages run, deployed content comparison, and browser checks after delivery.
+- Next: (1) compare next completed seven days with **195 impressions / 0 clicks**, checking whether Dec 3–4 concentration persists; (2) monitor NAS page and exact-intent query across comparable windows without attributing rank/CTR changes to the edit prematurely; (3) keep the **21-URL** baseline and consider expansion only if no fix or stronger existing upgrade takes priority.
+
 ### 2026-11-30 — Weekly review and restore SSD threshold-date results
 
 #### Repository and reports
