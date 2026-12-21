@@ -32,35 +32,44 @@ const enclosureLabels = {
   m2dual: 'dual-protocol M.2 enclosure'
 };
 
+const m2Lengths = ['2230', '2242', '2260', '2280', '22110'];
+
 export function calculateCompatibility(input) {
   const errors = {};
   if (!Object.hasOwn(driveLabels, input.driveType)) errors.driveType = 'Choose a supported drive type.';
   if (!Object.hasOwn(enclosureLabels, input.enclosureType)) errors.enclosureType = 'Choose a supported enclosure type.';
-  addError(errors, input, 'driveLength', 'M.2 drive length', { minimum: 2230, maximum: 22110, integer: true });
-  addError(errors, input, 'maxLength', 'Maximum enclosure M.2 length', { minimum: 2230, maximum: 22110, integer: true });
+  const isM2 = String(input.driveType).startsWith('m2');
+  const enclosureIsM2 = String(input.enclosureType).startsWith('m2');
+  const length = String(input.driveLength);
+  const listText = String(input.supportedLengths ?? '').trim();
+  const supportedLengths = listText ? [...new Set(listText.split(/[,/\s]+/))] : [];
+  if (isM2 && !m2Lengths.includes(length)) errors.driveLength = 'Choose a supported M.2 module size.';
+  if (isM2 && enclosureIsM2 && supportedLengths.some(size => !m2Lengths.includes(size))) {
+    errors.supportedLengths = 'Enter only documented size codes (2230, 2242, 2260, 2280, 22110), separated by commas, spaces, or slashes. Leave blank if unknown.';
+  }
   if (!['yes', 'no'].includes(input.externalPower)) errors.externalPower = 'Choose whether external power is available.';
   if (Object.keys(errors).length) return { errors };
 
   const driveType = input.driveType;
   const enclosureType = input.enclosureType;
-  const isM2 = driveType.startsWith('m2');
   let mechanicalFit = false;
   let protocolFit = false;
   if (driveType === 'sata25') mechanicalFit = ['sata25', 'sata35'].includes(enclosureType);
   if (driveType === 'sata35') mechanicalFit = enclosureType === 'sata35';
-  if (isM2) mechanicalFit = enclosureType.startsWith('m2') && number(input.driveLength) <= number(input.maxLength);
+  if (isM2 && enclosureIsM2) mechanicalFit = supportedLengths.length ? supportedLengths.includes(length) : null;
   if (driveType === 'sata25' || driveType === 'sata35') protocolFit = ['sata25', 'sata35'].includes(enclosureType);
   if (driveType === 'm2sata') protocolFit = ['m2sata', 'm2dual'].includes(enclosureType);
   if (driveType === 'm2nvme') protocolFit = ['m2nvme', 'm2dual'].includes(enclosureType);
   const powerReady = driveType !== 'sata35' || input.externalPower === 'yes';
   const blockers = [];
-  if (!mechanicalFit) blockers.push(isM2 && enclosureType.startsWith('m2') ? 'M.2 module length exceeds the documented enclosure limit' : 'drive and enclosure form factors do not match');
+  const needsVerification = mechanicalFit === null;
+  if (mechanicalFit === false) blockers.push(isM2 && enclosureIsM2 ? `M.2 size ${length} is not listed among the documented enclosure sizes` : 'drive and enclosure form factors do not match');
   if (!protocolFit) blockers.push('drive protocol is not supported by the enclosure bridge');
   if (!powerReady) blockers.push('a 3.5-inch hard drive needs an enclosure with its own power supply');
   return { result: {
     driveLabel: driveLabels[driveType], enclosureLabel: enclosureLabels[enclosureType], mechanicalFit, protocolFit, powerReady,
-    compatible: mechanicalFit && protocolFit && powerReady, blockers,
-    lengthNote: isM2 ? `${number(input.driveLength)} module checked against ${number(input.maxLength)} enclosure limit` : 'M.2 length does not apply to this drive type'
+    compatible: mechanicalFit === true && protocolFit && powerReady, blockers, needsVerification,
+    lengthNote: !isM2 ? 'M.2 length does not apply to this drive type' : !enclosureIsM2 ? 'No M.2 mount in the selected enclosure family' : needsVerification ? `${length}: documented size list not supplied` : `${length} checked against listed sizes ${supportedLengths.join(', ')}`
   } };
 }
 
@@ -181,11 +190,11 @@ const formatWatts = (value) => `${value.toLocaleString(undefined, { maximumFract
 
 function viewModel(type, result) {
   if (type === 'compatibility') return {
-    title: result.compatible ? 'The documented drive and enclosure fit' : 'Resolve the compatibility blockers first',
-    summary: `${result.driveLabel} checked against ${result.enclosureLabel}. ${result.compatible ? 'Mechanical, protocol, and power checks pass.' : result.blockers.join('; ')}.`,
-    metrics: [['Mechanical fit', result.mechanicalFit ? 'Pass' : 'Blocked'], ['Protocol fit', result.protocolFit ? 'Pass' : 'Blocked'], ['Power readiness', result.powerReady ? 'Pass' : 'Blocked'], ['Overall', result.compatible ? 'Compatible' : 'Not ready']],
+    title: result.compatible ? 'The documented categories agree' : result.blockers.length ? 'Resolve the compatibility blockers first' : 'Verify the exact M.2 mounting size first',
+    summary: `${result.driveLabel} checked against ${result.enclosureLabel}. ${result.compatible ? 'Category, protocol, and power checks pass.' : [...result.blockers, ...(result.needsVerification ? ['Documented M.2 size list not supplied; verify the exact mounting size'] : [])].join('; ') + '.'}`,
+    metrics: [['Mechanical fit', result.mechanicalFit === null ? 'Verify' : result.mechanicalFit ? 'Pass' : 'Blocked'], ['Protocol fit', result.protocolFit ? 'Pass' : 'Blocked'], ['Power readiness', result.powerReady ? 'Pass' : 'Blocked'], ['Overall', result.compatible ? 'Compatible' : result.blockers.length ? 'Not ready' : 'Verify first']],
     rows: [['Drive', result.driveLabel], ['Enclosure', result.enclosureLabel], ['Length check', result.lengthNote]],
-    note: 'Confirm connector keying, supported module lengths, bridge protocol, maximum capacity, and power requirements in both product manuals before purchase.'
+    note: 'This is a category screen, not product certification. Confirm connector keying, drive thickness (including heatsinks), supported capacity, mounting hardware, bridge protocol, and power requirements in both product manuals before purchase.'
   };
   if (type === 'bottleneck') return {
     title: `${formatRate(result.readCeilingMBps)} read and ${formatRate(result.writeCeilingMBps)} write ceiling`,

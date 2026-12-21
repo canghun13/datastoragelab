@@ -428,14 +428,23 @@ check(Math.abs(calculateOffload({dataGB:1,cards:1,readers:1,readerSpeed:8,destin
 check(Math.abs(calculateDriveKit({dailyGB:1,days:1,copies:2,driveTB:1,usable:100,reserve:0,spares:0}).result.safeDriveGB - 1000) < 1e-12, 'Drive planner TB-to-GB conversion failed');
 check(Math.abs(calculateRotation({dailyGB:1,cardGB:100,usable:100,reserve:0,verifiedHours:1,windowHours:1,holdDays:0,ownedCards:1}).result.safeCardGB - 100) < 1e-12, 'Rotation planner card-capacity conversion failed');
 const compatibilityAudits = [
-  [{driveType:'m2nvme',driveLength:2280,enclosureType:'m2nvme',maxLength:2280,externalPower:'no'}, (r) => r.compatible],
-  [{driveType:'m2sata',driveLength:2280,enclosureType:'m2nvme',maxLength:2280,externalPower:'no'}, (r) => !r.protocolFit && !r.compatible],
-  [{driveType:'m2nvme',driveLength:22110,enclosureType:'m2dual',maxLength:2280,externalPower:'no'}, (r) => !r.mechanicalFit && !r.compatible],
-  [{driveType:'sata35',driveLength:2280,enclosureType:'sata35',maxLength:2280,externalPower:'no'}, (r) => !r.powerReady && !r.compatible],
-  [{driveType:'sata25',driveLength:2280,enclosureType:'sata35',maxLength:2280,externalPower:'yes'}, (r) => r.compatible]
+  [{driveType:'m2nvme',driveLength:2280,enclosureType:'m2nvme',supportedLengths:'2280',externalPower:'no'}, (r) => r.compatible],
+  [{driveType:'m2sata',driveLength:2280,enclosureType:'m2nvme',supportedLengths:'2280',externalPower:'no'}, (r) => !r.protocolFit && !r.compatible],
+  [{driveType:'m2nvme',driveLength:22110,enclosureType:'m2dual',supportedLengths:'2230, 2242, 2280',externalPower:'no'}, (r) => r.mechanicalFit===false && !r.compatible],
+  [{driveType:'sata35',driveLength:2280,enclosureType:'sata35',supportedLengths:'2280',externalPower:'no'}, (r) => !r.powerReady && !r.compatible],
+  [{driveType:'sata25',driveLength:2280,enclosureType:'sata35',supportedLengths:'',externalPower:'yes'}, (r) => r.compatible],
+  [{driveType:'m2nvme',driveLength:2230,enclosureType:'m2nvme',supportedLengths:'2242, 2280',externalPower:'no'}, (r) => r.mechanicalFit===false && !r.compatible && r.blockers.length===1],
+  [{driveType:'m2nvme',driveLength:2242,enclosureType:'m2nvme',supportedLengths:'2242/2280',externalPower:'no'}, (r) => r.compatible],
+  [{driveType:'m2nvme',driveLength:2260,enclosureType:'m2nvme',supportedLengths:'2230 2242 2280 22110',externalPower:'no'}, (r) => r.mechanicalFit===false && !r.compatible],
+  [{driveType:'m2nvme',driveLength:22110,enclosureType:'m2dual',supportedLengths:'22110, 2280',externalPower:'no'}, (r) => r.compatible],
+  [{driveType:'m2nvme',driveLength:2280,enclosureType:'m2nvme',supportedLengths:'',externalPower:'no'}, (r) => r.mechanicalFit===null && r.needsVerification && !r.compatible && !r.blockers.length],
+  [{driveType:'m2sata',driveLength:2280,enclosureType:'m2nvme',supportedLengths:' ',externalPower:'no'}, (r) => r.needsVerification && !r.compatible && !r.protocolFit && r.blockers.length===1],
+  [{driveType:'m2nvme',driveLength:2280,enclosureType:'sata25',supportedLengths:'',externalPower:'no'}, (r) => !r.mechanicalFit && !r.protocolFit && !r.needsVerification]
 ];
 for (const [input, expectedResult] of compatibilityAudits) check(expectedResult(calculateCompatibility(input).result), 'External enclosure compatibility audit failed');
-check(calculateCompatibility({driveType:'unknown',driveLength:2280,enclosureType:'m2nvme',maxLength:2280,externalPower:'no'}).errors, 'External enclosure invalid type was accepted');
+check(calculateCompatibility({...compatibilityAudits[0][0],driveType:'unknown'}).errors, 'External enclosure invalid type was accepted');
+for (const invalid of ['2242-2280','228','2280mm','2280, 2231','<script>','/']) check(calculateCompatibility({...compatibilityAudits[0][0],supportedLengths:invalid}).errors?.supportedLengths, 'Unsupported M.2 size-list value accepted');
+check(calculateCompatibility({...compatibilityAudits[0][0],driveLength:2231}).errors?.driveLength, 'Unrecognized M.2 size accepted');
 const bottleneckAudits = [
   [{driveRead:3500,driveWrite:3000,enclosureGbps:40,portGbps:40,cableGbps:40,hubGbps:0,efficiency:80}, 4000, 3500, 3000],
   [{driveRead:3500,driveWrite:3000,enclosureGbps:40,portGbps:40,cableGbps:10,hubGbps:0,efficiency:80}, 1000, 1000, 1000],
@@ -473,7 +482,7 @@ const troubleshootAudits = [
 for (const [input, ceiling, achieved, actions] of troubleshootAudits) { const result=calculateTroubleshooter(input).result; check(Math.abs(result.planningCeilingMBps-ceiling)<1e-9 && Math.abs(result.achievedPercent-achieved)<1e-9 && result.measuredMBps===input.measuredMBps && result.actions.length===actions, 'External performance troubleshooter expected decision failed'); }
 check(calculateTroubleshooter({expectedMBps:500,measuredMBps:0,negotiatedGbps:10,efficiency:80,path:'direct',cable:'documented',workload:'sequential',thermal:'no',busy:'no'}).errors, 'External troubleshooter accepted zero throughput');
 const externalNumericAudits = [
-  [calculateCompatibility, compatibilityAudits[0][0], ['driveLength','maxLength']],
+  [calculateCompatibility, compatibilityAudits[0][0], ['driveLength']],
   [calculateBottleneck, bottleneckAudits[0][0], ['driveRead','driveWrite','enclosureGbps','portGbps','cableGbps','hubGbps','efficiency']],
   [calculatePower, powerAudits[0][0], ['availableW','reserve','devices','steadyW','startupW','otherW','ports']],
   [calculateTopology, topologyAudits[0][0], ['directPorts','highDevices','highMBps','lowDevices','lowMBps','hubPorts','hubLinks','hubGbps','efficiency']],
@@ -615,7 +624,7 @@ for (const path of expected.filter((page) => /storage-needs\/(annual|creator|com
 for (const path of expected.filter((page) => /nas-configuration\/(nas-bay|raid-capacity|raid-protection|nas-expansion|hdd-vs|cmr-vs)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
 for (const path of expected.filter((page) => /backup-planning\/(3-2-1|local-cloud|backup-retention|snapshot|offsite|backup-frequency|recovery-time|backup-verification)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
 for (const path of expected.filter((page) => /network-performance\/(cloud-backup|local-network|backup-window|network-tier|concurrent-user|video-editing)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); check(html.includes('network-tools.mjs?v=20261009'), `${path}: network result-state fix cache marker missing`); }
-for (const path of expected.filter((page) => /external-storage\/(drive-enclosure|connection-bottleneck|usb-power|port-topology|performance-troubleshooter)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); check(html.includes('external-storage-tools.mjs?v=20261103'), `${path}: external result-integrity fix cache marker missing`); }
+for (const path of expected.filter((page) => /external-storage\/(drive-enclosure|connection-bottleneck|usb-power|port-topology|performance-troubleshooter)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); const version=path.includes('drive-enclosure')?'20261221':'20261103'; check(html.includes(`external-storage-tools.mjs?v=${version}`), `${path}: external result-integrity fix cache marker missing`); }
 for (const path of expected.filter((page) => /developer-storage\/(git-lfs|ci-artifact|build-cache|container-registry|runner-disk)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
 for (const path of expected.filter((page) => /postgresql-storage\/(vacuum-full|index-build|wal-retention|base-backup)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
 for (const path of expected.filter((page) => /cost-power\/(nas-vs|das-vs|drive-cost|storage-electricity|drive-replacement|ups-size|full-storage)/.test(page))) check(/data-cost-shell/.test(file(path)), `${path}: cost workbench shell missing`);

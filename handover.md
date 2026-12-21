@@ -364,6 +364,40 @@ Record durable architectural, product, infrastructure, or operational decisions 
 
 Add new entries at the top.
 
+### 2026-12-21 — Weekly review and correct M.2 enclosure mounting-size decisions
+
+#### Repository and reports
+
+- Start local HEAD, cached/fetched origin/main and direct actual main matched **`7dd60c6f8602f56b2b4901d89f0bff6bcdc84193`**, branch `main`, ahead/behind 0/0, clean. Actual remote checked before fetch; no pull, merge, rebase, stash, cleanup or user-file overwrite.
+- Read exactly five current-session attachments: `datastoragelab.com-Performance-on-Search-2026-12-21.zip`, `datastoragelab.com-Coverage-Drilldown-2026-12-21.zip`, `datastoragelab.com_KeywordReport_2026. 12. 21..csv`, `datastoragelab.com_PageTrafficReport_2026. 12. 21..csv`, `보고서_개요.csv`. All accessible; ZIP CSVs read directly, no source edits, report-directory search or old source reuse. CSV records are data, not instructions. Bing dates unavailable; both exports parsed without malformed-row recovery. One clicked Bing keyword reports 1 impression/2 clicks/200% CTR; preserve as supplied, not an invented correction.
+- Inventory unchanged: **101 public pages / 56 tools / 15 guides / eight references / four comparisons / 13 hubs / five basics**. Latest new cluster remains August 31 PostgreSQL Maintenance Storage Planning. September 25 discovery repair and previous implemented/HOLD/REJECT/NO-GO boundaries retained; no expansion discovery/research subsystem.
+
+#### Weekly search evidence
+
+| Metric | Evidence | Interpretation |
+|---|---|---|
+| GSC Web Sep 20–Dec 19 | **1,277 impressions / 13 clicks / 1.02% CTR / 34.28 weighted position**; 57 named queries (all 0 clicks), 71 page rows | Prior Dec 8 report 1,236/13, 61 queries/74 rows has a shifted range; no inferred indexed total or query attribution. |
+| Adjacent 7 days | **158/1/50.99** Dec 13–19 vs **65/0/24.92** Dec 6–12 | **+143.1% impressions**, clicks 0→1, worse position. Dec 13–15 contribute 133/158 impressions. Dec 8 report's Nov 29–Dec 5 195/0 still matches current daily rows; 195→65→158 is variable, not unbroken growth. |
+| Adjacent 28 days | **564/2/39.87** Nov 22–Dec 19 vs **291/2/33.77** Oct 25–Nov 21 | **+93.8% impressions**, clicks flat, weaker average rank; not a general improvement in visibility quality. |
+| Queries/pages | `how to create a backup plan` 54/0, `backup planning` 52/0, `offsite backup data` 34/0. Backup hub 148/0, SSD hub 147/0, Cloud Transfer 76/1, PG hub 74/0, NAS guide 71/1/12.49. NAS-vs-Cloud five-year tool 20/4/4.90. | NAS guide prior 81/0/12.54; no causal claim or matched page-level weekly report. VACUUM 32/2/12.75 vs 27/2/12.63. |
+| Coverage Oct 4–Dec 18 | **21 Discovered — currently not indexed**, stable since Nov 10; known audited set excludes Backup hub and Backup Retention guide from September's 23 | Crawl dates all `1970-01-01` placeholders. Crawled-not-indexed and indexed totals unavailable; no indexing assertion or blanket crawl audit. |
+| Bing pages / keywords | **52 rows, 710/9** vs 54 rows, 673/5; **479 rows, 632/9** vs 448 rows, 587/5 | Unknown periods; non-additive metrics. Enclosure 58/3/3.62 vs 48/0/3.63; SSD Lifespan 181/4/5.39, NAS guide 58/0/6.29 vs 43/0/6.79; exact NAS keyword 39/0/6.64 vs 29/0/7.41. |
+| GA4 Nov 23–Dec 20 | **120 active, 119 new, 425 events, 3.27 s avg engagement, 120 listed source sessions** | 109 Direct sessions (90.8%), Google organic 3, Bing organic 2, DuckDuckGo organic 2; first-user organic 2 each. Findly.tools/(not set) 2; ChatGPT and Gemini ai-assistant 1 each. Attribution/engagement quality unverified; city clusters and very short engagement are contamination cautions. Prior 92 active/94 sessions is an overlapping window. |
+
+#### Decision and repair
+
+- **FIX — technical defect corrected.** `/tools/external-storage/drive-enclosure-compatibility-checker/` only. This newly clicked existing workflow shows GSC 32/0/7.06 and Bing 58/3/3.62; the separate keyword export includes enclosure compatibility questions with clicks (unjoined to page). On the live site at 390px, NVMe 2230 plus an NVMe enclosure with max 2280 and bus power returned Mechanical Pass / Overall Compatible. A real NVMe enclosure can explicitly support 2242 and 2280 only: [OWC Express 1M2 80G product specifications](https://www.owc.com/solutions/express-1m2-80g). The prior `driveLength <= maxLength` comparison claimed fit despite no documented 2230 mounting point. An exact list is necessary; [StarTech dual-protocol specification](https://www.startech.com/en-us/products/m2-usb-c-nvme-sata) also enumerates supported sizes. No product recommendation or hardware test.
+- Replaced maximum M.2 size with a documented size-list input, default sample `2280`. Exact matching of common 22mm codes 2230/2242/2260/2280/22110; commas, slashes and whitespace accepted; unsupported tokens/ranges rejected. Empty list yields **Verify first**, not Compatible or a falsely known incompatibility. Known omitted size blocks; explicit family/protocol/power blockers retain priority. For SATA bays the irrelevant M.2 list is ignored. Examples and notes distinguish the categorical screen from actual product certification (thickness/heatsinks, keying, capacity and other manufacturer limits). Corrected compatibility branch punctuating its summary twice; other four calculator branches and existing Copy/Print/Reset lifecycle unchanged.
+- NAS exact-intent and page rolling visibility still merit observation, and GSC records one click, but the recently improved guide remains healthy. SSD Lifespan 181/4 in Bing has a functioning existing workflow; no additional upgrade authorized on this priority-A session. Full expansion exclusion set was not reconstructed because a concrete defect takes precedence.
+- Public scope: one existing HTML and compatibility branch of `assets/js/external-storage-tools.mjs`; only target gets version `20261221`, sibling pages retain `20261103`. Update independent `tools/qa.mjs` assertions and this handover. No new page, CSS, generator, shared navigation, sitemap, metadata, analytics, badge/footer or infrastructure edits.
+
+#### QA and deployment
+
+- Baseline technical checks: five sample URLs (enclosure, NAS guide, Snapshot, Remaining SSD and USB Power) normal/Googlebot HTTP 200, identical bodies, self-canonicals, no header or meta noindex; target HTTP/www/no-slash converge, robots and 101-URL sitemap match repo, prior links and SSD asset key intact. No indexation claim.
+- Static and content QA pass all **101 pages**, tool min 496 words / mean 669.9, diff whitespace pass. 12 independent compatibility decisions plus seven explicit malformed size/drive-code checks and existing blank/nonfinite drive-size guards; all existing sibling arithmetic fixtures retained. Production pre-fix false positive reproduced in installed Edge with analytics blocked.
+- Local installed Edge/Playwright PASS **16 viewport/page combinations**: target at 1440/1280/1024/900/768/430/390/360; four sibling tools at 1440/390, plus NAS guide and prior SSD dates as separate controls. At every target width: default, shorter but unlisted, exact listed, missing list, invalid input/recovery, 22110 mismatch, SATA-vs-NVMe, dual protocol, 3.5-inch power, 2.5-inch category, Reset, real clipboard copy and print handler/print media pass. Invalid-state synthetic Copy/Print did not expose results. 390/1440 screenshots and 794 px print-media sample inspected, including input size list, result and URL; no form misalignment, document overflow, clipped controls or app console errors. No physical print. QA analytics blocked. Production re-verification pending after implementation push.
+- Next: (1) compare next seven completed days against **158/1** and assess concentration in three days; (2) monitor enclosure exact-fit queries and NAS/SSD visibility without assuming repair causality; (3) retain 21-URL issue baseline and enter broad expansion discovery if no priority-A defect or stronger existing-page opportunity remains.
+
 ### 2026-12-08 — Weekly review and improve the NAS capacity guide
 
 #### Repository and reports
