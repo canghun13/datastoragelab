@@ -273,7 +273,7 @@ if (typeof document !== 'undefined') {
         return;
       }
       render(target, type, output.result);
-      if (focus) target.focus();
+      if (focus && !form.dataset.quiet) target.focus();
     };
     form.addEventListener('submit', (event) => { event.preventDefault(); calculated = true; calculate({ focus: true }); });
     form.addEventListener('input', () => { if (calculated) calculate(); });

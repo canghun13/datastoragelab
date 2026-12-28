@@ -114,6 +114,12 @@ Overlapping pages and their jobs: a guide explains how to decide, a tool calcula
 
 Newest first. A few lines each.
 
+### 2026-12-28: calculators open with a result
+
+- All 58 calculators used to open with an empty right half. `components.js` now runs the example values on load, labels the result as an example, and every tool now recalculates while you type. A new calculator gets this if its form and `.results` sit in `.tool-layout` and its example values are valid.
+- Rows of fields sit closer together. Do not put a row gap back on `.field-grid` at desktop width: it repeats inside each field.
+- Do not ask the owner to check pages. Check them here, at the size people use (about 1450 px wide), above and below the fold.
+
 ### 2026-12-28: cut-off drop-downs
 
 - Unit drop-downs on the SSD pages cut "TBW" short on desktop, and ten other calculators cut long choices. Unit lists are now wider, and long lists carry `class="field wide"` to take a full row. Use it for any new drop-down with long choices. On 360 px phones a few very long choices are still shortened in the closed box; the opened list shows them in full.

@@ -25,7 +25,7 @@ function showErrors(errors) {
     if (error) error.textContent = message;
   });
   const first = Object.keys(errors)[0];
-  form.elements.namedItem(first)?.focus();
+  if (!form.dataset.quiet) form.elements.namedItem(first)?.focus();
 }
 
 function baysMarkup(array) {
@@ -72,7 +72,7 @@ form?.addEventListener('submit', (event) => {
   if (Object.keys(errors).length) { showErrors(errors); return; }
   clearErrors();
   render(plan);
-  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!form.dataset.quiet) results.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 copyButton?.addEventListener('click', async () => {

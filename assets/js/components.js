@@ -45,3 +45,32 @@ function start() {
 }
 
 start();
+
+// Every calculator opens with a worked example, so the result area is never blank.
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.querySelector('main .tool-layout form');
+  const results = form?.parentElement.querySelector('.results');
+  if (!form || !results) return;
+  const note = document.createElement('p');
+  note.className = 'example-note';
+  // Quiet: calculate without moving the focus or the page.
+  const calculate = () => {
+    form.dataset.quiet = 'true';
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    delete form.dataset.quiet;
+  };
+  const showExample = () => {
+    calculate();
+    note.textContent = 'Example result. Change the numbers to match yours.';
+    if (!results.hidden) results.prepend(note);
+  };
+  showExample();
+  form.addEventListener('submit', () => note.remove());
+  // Every tool answers while you type. A wrong entry shows its message and hides the old result.
+  form.addEventListener('input', () => {
+    note.remove();
+    calculate();
+    if (form.querySelector('[aria-invalid="true"]')) results.hidden = true;
+  });
+  document.querySelector('[data-reset-tool], [data-reset-planner]')?.addEventListener('click', () => setTimeout(showExample));
+});
