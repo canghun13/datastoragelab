@@ -15,7 +15,7 @@
 
 ## Tool topics
 
-- [Backup planning tools](https://datastoragelab.com/tools/backup-planning/): Plan independent copies, retention, snapshots, offsite capacity, recovery time, schedules, and backup verification.
+- [How to Create a Backup Plan](https://datastoragelab.com/tools/backup-planning/): Create a backup plan in seven steps: what to protect, how often, where to keep copies and how to test. Includes a filled-in template and free calculators.
 - [Storage cost and power tools](https://datastoragelab.com/tools/cost-power/): Plan storage purchase, ownership, electricity, replacement, UPS, and complete system costs with personal current inputs.
 - [Developer Build Storage Planning](https://datastoragelab.com/tools/developer-storage/): Plan Git LFS quotas, CI artifact retention, build cache churn, container registry capacity, and self-hosted runner workspace storage.
 - [External Storage Connection Planning](https://datastoragelab.com/tools/external-storage/): Check enclosure fit, connection bottlenecks, USB power, port topology, and slow external storage paths before buying or reconnecting hardware.
@@ -23,7 +23,7 @@
 - [NAS configuration tools](https://datastoragelab.com/tools/nas-configuration/): Choose NAS bays, drive capacity, RAID protection, expansion headroom, storage tiers, and HDD recording-method requirements.
 - [Network and transfer planning tools](https://datastoragelab.com/tools/network-performance/): Plan realistic cloud, LAN, backup-window, shared-user, and video-editing transfer performance without treating link rate as payload throughput.
 - [PostgreSQL Maintenance Storage Planning](https://datastoragelab.com/tools/postgresql-storage/): Plan PostgreSQL rewrite, index-build, WAL-retention, and base-backup storage before maintenance reaches a disk boundary.
-- [SSD Endurance & Write Workload Planning](https://datastoragelab.com/tools/ssd-endurance/): Plan SSD endurance for TBW, DWPD, NAS cache, VMs, containers, and observed SMART write counters.
+- [SSD Endurance & Write Workload Planning](https://datastoragelab.com/tools/ssd-endurance/): See how long an SSD lasts from its TBW rating and daily writes. Lookup tables for TBW and DWPD, plus calculators for NAS cache, VMs and used SSDs.
 - [Storage needs planning](https://datastoragelab.com/tools/storage-needs/): Choose a storage capacity planner for household data, annual growth, creator media, computer backups, small offices, and media libraries.
 
 ## Tools

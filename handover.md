@@ -17,8 +17,8 @@ Read this before changing anything, and update it with every finished task. Keep
 
 ## 2. Goals, in order
 
-1. Google AdSense approval.
-2. Search traffic.
+1. Search traffic.
+2. Google AdSense, later. Registration is on hold by the owner's decision. Do not ask for a publisher ID or suggest applying until they bring it up.
 
 The owner has delegated day-to-day decisions. Fix problems found along the way without asking. Ask only about money, accounts, DNS or deleting published pages.
 
@@ -94,13 +94,18 @@ Overlapping pages and their jobs: a guide explains how to decide, a tool calcula
 
 ## 9. Next
 
-1. When the owner has an AdSense publisher ID: add the code to every page through `sync-layout.mjs`, add `ads.txt`, and turn on Google's consent message for Europe in AdSense.
-2. The 23 newer tools (SSD, field media, external storage, developer, PostgreSQL) and 13 hub texts still use the older, stiffer writing. Rewrite them in the style of the 33 updated tools.
+1. AdSense is on hold (section 2). When the owner restarts it: code through `sync-layout.mjs`, `ads.txt`, and Google's consent message for Europe.
+2. The 23 newer tools (SSD, field media, external storage, developer, PostgreSQL) and 11 hub texts still use the older, stiffer writing. Rewrite them in the style of the 33 updated tools.
 3. After two to four weeks, compare Search Console with this baseline: 28 days to 2026-12-19, 564 impressions and 2 clicks, 21 URLs "Discovered, currently not indexed".
 
 ## 10. Work log
 
 Newest first. A few lines each.
+
+### 2026-12-28: backup and SSD hubs rewritten for search
+
+- These two pages had the most Google impressions and no clicks (148 and 147). The site showed for "how to create a backup plan" but had no steps, and the backup hub linked to only 4 of its 8 tools. It is now a seven-step guide with a template. The SSD hub opens with TBW lifespan and DWPD tables.
+- Compare both pages in Search Console after two to four weeks.
 
 ### 2026-12-28: takeover, calculator fixes, content rewrite
 
