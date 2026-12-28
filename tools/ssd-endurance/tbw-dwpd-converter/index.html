@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TBW to DWPD Calculator and SSD Write Budget Converter</title>
-<meta name="description" content="Convert SSD TBW, PBW, DWPD, and daily write budgets using capacity, warranty years, and an optional write amplification factor.">
+<title>TBW to DWPD and PBW Converter (With Chart)</title>
+<meta name="description" content="Convert TBW to DWPD, PBW and GB per day, or DWPD back to TBW. Includes a chart for 1 TB to 8 TB drives and worked answers for common ratings.">
 <link rel="canonical" href="https://datastoragelab.com/tools/ssd-endurance/tbw-dwpd-converter/">
-<meta property="og:title" content="TBW to DWPD Calculator and SSD Write Budget Converter">
-<meta property="og:description" content="Translate SSD endurance ratings into daily write budgets.">
+<meta property="og:title" content="TBW to DWPD and PBW Converter (With Chart)">
+<meta property="og:description" content="Convert TBW to DWPD, PBW and GB per day, or DWPD back to TBW. Includes a chart for 1 TB to 8 TB drives and worked answers for common ratings.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://datastoragelab.com/tools/ssd-endurance/tbw-dwpd-converter/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/styles.css?v=2fee168d96">
+<link rel="stylesheet" href="/assets/css/styles.css?v=adabfdada3">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z7QV39WJ35">
 </script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Z7QV39WJ35');</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TBW & DWPD Converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://datastoragelab.com/tools/ssd-endurance/tbw-dwpd-converter/"}</script>
-<script defer src="/assets/js/components.js?v=6cb10bb3f2">
+<script defer src="/assets/js/components.js?v=135422df9b">
 </script>
-<script type="module" src="/assets/js/ssd-endurance-tools.mjs?v=6cb10bb3f2">
+<script type="module" src="/assets/js/ssd-endurance-tools.mjs?v=135422df9b">
 </script>
 <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://datastoragelab.com/"},{"@type":"ListItem","position":2,"name":"Storage planning tools","item":"https://datastoragelab.com/tools/"},{"@type":"ListItem","position":3,"name":"SSD Endurance & Write Workload Planning","item":"https://datastoragelab.com/tools/ssd-endurance/"},{"@type":"ListItem","position":4,"name":"TBW to DWPD Calculator & Converter","item":"https://datastoragelab.com/tools/ssd-endurance/tbw-dwpd-converter/"}]}</script>
 </head>
@@ -133,7 +133,7 @@
 </div>
 </section>
 <section class="section tool-content" data-tool-content>
-<div class="container prose">
+<div class="container prose"><div data-content-section="chart"><h2>TBW to DWPD and PBW chart</h2><p>Five-year warranty. DWPD depends on capacity, so find the column for your drive.</p><div class="table-wrap"><table><thead><tr><th scope="col">Rating</th><th scope="col">In PBW</th><th scope="col">1 TB drive</th><th scope="col">2 TB drive</th><th scope="col">4 TB drive</th><th scope="col">8 TB drive</th></tr></thead><tbody><tr><td>300 TBW</td><td>0.3 PBW</td><td>0.16 DWPD</td><td>0.08 DWPD</td><td>0.04 DWPD</td><td>0.02 DWPD</td></tr><tr><td>600 TBW</td><td>0.6 PBW</td><td>0.33 DWPD</td><td>0.16 DWPD</td><td>0.08 DWPD</td><td>0.04 DWPD</td></tr><tr><td>1,200 TBW</td><td>1.2 PBW</td><td>0.66 DWPD</td><td>0.33 DWPD</td><td>0.16 DWPD</td><td>0.08 DWPD</td></tr><tr><td>1,400 TBW</td><td>1.4 PBW</td><td>0.77 DWPD</td><td>0.38 DWPD</td><td>0.19 DWPD</td><td>0.10 DWPD</td></tr><tr><td>2,400 TBW</td><td>2.4 PBW</td><td>1.32 DWPD</td><td>0.66 DWPD</td><td>0.33 DWPD</td><td>0.16 DWPD</td></tr><tr><td>2,628 TBW</td><td>2.628 PBW</td><td>1.44 DWPD</td><td>0.72 DWPD</td><td>0.36 DWPD</td><td>0.18 DWPD</td></tr><tr><td>3,120 TBW</td><td>3.12 PBW</td><td>1.71 DWPD</td><td>0.85 DWPD</td><td>0.43 DWPD</td><td>0.21 DWPD</td></tr><tr><td>3,200 TBW</td><td>3.2 PBW</td><td>1.75 DWPD</td><td>0.88 DWPD</td><td>0.44 DWPD</td><td>0.22 DWPD</td></tr><tr><td>3,400 TBW</td><td>3.4 PBW</td><td>1.86 DWPD</td><td>0.93 DWPD</td><td>0.47 DWPD</td><td>0.23 DWPD</td></tr><tr><td>6,000 TBW</td><td>6 PBW</td><td>3.29 DWPD</td><td>1.64 DWPD</td><td>0.82 DWPD</td><td>0.41 DWPD</td></tr></tbody></table></div><p>To turn PBW into TBW, multiply by 1,000: 3.4 PBW is 3,400 TBW. For a three-year warranty, multiply the DWPD in the chart by 5 ÷ 3.</p></div>
 <p class="eyebrow">Decision guide</p>
 <h2>Read an endurance label in the unit you need</h2>
 <div data-content-section="decide">

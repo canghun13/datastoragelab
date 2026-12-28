@@ -24,7 +24,7 @@ The owner has delegated day-to-day decisions. Fix problems found along the way w
 
 ## 3. Current state (2026-12-28)
 
-101 public pages: 56 tools, 15 guides, 8 references, 4 comparisons, 13 hubs, 5 basic pages. Plus `404.html`.
+104 public pages: 58 tools, 16 guides, 8 references, 4 comparisons, 13 hubs, 5 basic pages. Plus `404.html`.
 
 AdSense code is not installed, because no publisher ID has been provided. `ads.txt` does not exist for the same reason.
 
@@ -63,6 +63,9 @@ For layout or calculator changes, also open the affected pages in a browser at 3
 - Test expectations in `qa.mjs` are worked out by hand, never copied from the tool's output.
 - Do not pad text to reach a length. A 400-word minimum once filled 33 tools with sentences that repeated the tool name 26 times. The check now limits repeats instead.
 - Prices and failure rates need a date and a linked source. Do not write that we tested a product.
+- Expansion stays aggressive (owner's rule): each week look for new long-tail pages. Skip a week only when nothing passes the checks. A new page needs evidence in the owner's Search Console or Bing files, no existing page for the same question, and a search showing no strong page that already answers it.
+- Judge indexing only from the coverage files the owner sends. Do not ask them to resubmit the sitemap.
+- TBW ratings count host writes. A WAF above 1 is an extra safety case, never the plain answer.
 - One page per question. Improve an existing page before adding a new one.
 
 ### Protected by the owner
@@ -95,12 +98,28 @@ Overlapping pages and their jobs: a guide explains how to decide, a tool calcula
 ## 9. Next
 
 1. AdSense is on hold (section 2). When the owner restarts it: code through `sync-layout.mjs`, `ads.txt`, and Google's consent message for Europe.
-2. 11 hub texts still use the older, stiffer writing. The 23 newer tools were read and do not need a rewrite.
-3. After two to four weeks, compare Search Console with this baseline: 28 days to 2026-12-19, 564 impressions and 2 clicks, 21 URLs "Discovered, currently not indexed".
+2. Nine pages went to "Crawled, not indexed" between 12-19 and 12-25, all last crawled in August. Three were rewritten on 12-28 (RAID decision tool, RAID is not a backup, video editing network). Still in their old form: memory card quantity, memory card rotation, media offload time, VM and container SSD, external storage troubleshooter, USB and Thunderbolt reference. If they are still listed next time, improve these first.
+3. 18 pages are "Discovered, not indexed" (21 before). Most were rewritten on 12-28, so wait for the next file before changing them again.
+4. 11 hub texts still use the older, stiffer writing.
+5. Baseline for the next comparison. Google, 28 days to 2026-12-26: 501 impressions, 1 click, position 38.9 (previous 28 days: 375, 3, 37.2). Bing page report of 12-28: SSD lifespan 199 impressions and 4 clicks, TB vs TiB 129 and 0, enclosure checker 80 and 3, NAS size guide 61 and 0.
+
+### Topics checked and held
+
+| Topic | Date | Why |
+|---|---|---|
+| Local AI model storage calculator | 2026-12-28 | Several dedicated calculators already exist, and only three of our searches mention it |
+| Surveillance recording storage | 2026-08 | Crowded with maker and vendor calculators |
 
 ## 10. Work log
 
 Newest first. A few lines each.
+
+### 2026-12-28: weekly review, three new pages, six stronger ones
+
+- **What the files showed:** Bing searches cluster on SSD life, TB vs TiB, and which enclosure fits a drive, mostly as very specific questions ("1200 tbw how many years", "95tb in tib", "my ssd health is 86 percent").
+- **New:** SSD Health to Remaining Life Calculator (one reading; the older Remaining Endurance Planner needs two readings and gives dates), SSD Over-Provisioning Calculator, and the guide Which Enclosure Fits My Drive.
+- **Stronger:** SSD lifespan (TBW to years chart), TB vs TiB (live converter and chart), TBW converter (DWPD and PBW chart), NAS size guide (size chart), USB power (port limits), backup retention (title). The lifespan page and the guide on SSD endurance for cache, VMs and backups were rewritten in full.
+- **Fixed:** the SSD lifespan calculator led with a WAF of 1.5, which counted write amplification twice. It now leads with the plain answer, and the first row uses a factor of 1.
 
 ### 2026-12-28: remaining 23 calculators checked
 

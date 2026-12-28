@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SSD Endurance &amp; Lifespan Calculator | TBW, DWPD, WAF</title>
-<meta name="description" content="Test SSD TBW against daily host writes, WAF sensitivity, existing writes, reserve, warranty duration, and a planning horizon.">
+<title>SSD Lifespan Calculator: TBW to Years, With Chart</title>
+<meta name="description" content="How many years will 300, 600 or 1,200 TBW last? Enter your daily writes, or use the chart from 20 GB to 1 TB a day. Handles existing writes and reserve.">
 <link rel="canonical" href="https://datastoragelab.com/tools/ssd-endurance/ssd-endurance-lifespan-calculator/">
-<meta property="og:title" content="SSD Endurance &amp; Lifespan Calculator">
-<meta property="og:description" content="Plan SSD write endurance with transparent TBW and WAF scenarios.">
+<meta property="og:title" content="SSD Lifespan Calculator: TBW to Years, With Chart">
+<meta property="og:description" content="How many years will 300, 600 or 1,200 TBW last? Enter your daily writes, or use the chart from 20 GB to 1 TB a day. Handles existing writes and reserve.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://datastoragelab.com/tools/ssd-endurance/ssd-endurance-lifespan-calculator/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/styles.css?v=2fee168d96">
+<link rel="stylesheet" href="/assets/css/styles.css?v=adabfdada3">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z7QV39WJ35">
 </script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Z7QV39WJ35');</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SSD Endurance and Lifespan Calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://datastoragelab.com/tools/ssd-endurance/ssd-endurance-lifespan-calculator/"}</script>
-<script defer src="/assets/js/components.js?v=6cb10bb3f2">
+<script defer src="/assets/js/components.js?v=135422df9b">
 </script>
-<script type="module" src="/assets/js/ssd-endurance-tools.mjs?v=6cb10bb3f2">
+<script type="module" src="/assets/js/ssd-endurance-tools.mjs?v=135422df9b">
 </script>
 <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://datastoragelab.com/"},{"@type":"ListItem","position":2,"name":"Storage planning tools","item":"https://datastoragelab.com/tools/"},{"@type":"ListItem","position":3,"name":"SSD Endurance & Write Workload Planning","item":"https://datastoragelab.com/tools/ssd-endurance/"},{"@type":"ListItem","position":4,"name":"SSD Endurance & Lifespan Calculator","item":"https://datastoragelab.com/tools/ssd-endurance/ssd-endurance-lifespan-calculator/"}]}</script>
 </head>
@@ -42,7 +42,7 @@
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / <a href="/tools/ssd-endurance/">SSD endurance</a> / Lifespan calculator</nav>
 <p class="eyebrow">Candidate drive test</p>
 <h1>SSD Endurance &amp; Lifespan Calculator</h1>
-<p>Test rated TBW against measured or planned host writes with low, base, and high WAF scenarios.</p>
+<p>Enter the TBW rating and how much you write each day. Get the years, then test heavier cases.</p>
 </div>
 </section>
 <section class="section">
@@ -97,7 +97,7 @@
 </div>
 <div class="field">
 <label for="low">Low WAF</label>
-<div class="ssd-unit-group"><input id="low" name="low" type="number" min="1" step=".1" value="1.1"><span class="ssd-unit-addon">WAF</span></div>
+<div class="ssd-unit-group"><input id="low" name="low" type="number" min="1" step=".1" value="1"><span class="ssd-unit-addon">WAF</span></div>
 <p class="error" data-error="low">
 </p>
 </div>
@@ -165,39 +165,13 @@
 </div>
 </section>
 <section class="section tool-content" data-tool-content>
-<div class="container prose">
-<p class="eyebrow">Decision guide</p>
-<h2>Turn a write workload into an endurance planning scenario</h2>
-<div data-content-section="decide">
-<h2>What this tool helps you decide</h2>
-<p>This calculator answers whether a specific SSD rating leaves adequate write headroom for a stated planning horizon. It separates the drive capacity, TBW rating, current host-write counter, daily logical workload, and a chosen WAF scenario. The decision is not “will this drive fail?” It is whether the warranty-style endurance allowance appears proportionate to a workload you can describe. Low, base, and high cases make uncertainty visible instead of hiding it in one supposedly typical multiplier.</p>
-</div>
-<div data-content-section="prepare">
-<h2>Before you start</h2>
-<p>Gather the capacity, TBW or PBW rating, warranty years, and existing host writes from a current device or specification sheet. Estimate a normal daily logical write rate from monitoring over enough days to include busy periods. Pick WAF scenarios that your team can explain; they are planning assumptions, not certified values. Enter a reserve for uncertainty or a desired early-replacement buffer. A zero write rate is valid evidence only if measurement actually supports it.</p>
-</div>
-<div data-content-section="method">
-<h2>How the calculation works</h2>
-<p>Logical writes equal daily GB multiplied by 365 and the planning years. Effective writes multiply logical GB/day by WAF. The reserve is retained from remaining rated TBW: usable endurance equals remaining TBW times one minus reserve percent. Required TBW is compared with that usable endurance, while rated DWPD uses the full published rating, capacity, and warranty term. At zero daily writes, required TBW is zero but duration and margin are unavailable. This is not a forecast of unlimited drive life.</p>
-</div>
-<div data-content-section="interpret">
-<h2>How to interpret the results</h2>
-<p>Pass means the base scenario exceeds the requested need with room; Marginal means it meets the model but leaves little room; Insufficient means the planned requirement is higher than remaining rating. Compare all three scenarios rather than treating the base case as fact. Existing writes reduce remaining allowance immediately. If the rating is already exceeded, stop the forecast and verify the counter and units. The result informs maintenance and procurement planning, not a prediction of physical failure.</p>
-</div>
-<div data-content-section="example">
-<h2>Worked example</h2>
-<p>With a 1,000 GB drive rated for 600 TBW, 120 logical GB/day creates 219 TB over five years. Base WAF 1.5 creates 328.5 TB of effective writes. A 20% reserve retains 120 TB, leaving 480 TB usable endurance and 151.5 TB base headroom. The base margin is about 1.46× and the modeled duration to the reserve threshold is 7.3 years. The rated endurance is about 0.329 DWPD over five warranty years. Adding existing writes reduces the remaining budget before the reserve is applied.</p>
-</div>
-<div data-content-section="limits">
-<h2>Assumptions and limitations</h2>
-<p>TBW is an endurance and warranty-planning metric, not a clock for physical failure. The calculator does not model temperature, controller health, interface errors, power events, wear leveling, firmware behavior, spare area, workload bursts, or manufacturer warranty exclusions. WAF may vary with data pattern and operating conditions. Decimal units are used for the formula. Do not call a scenario guaranteed, manufacturer-certified, or typical unless your evidence independently supports that wording.</p>
-</div>
-<div data-content-section="next">
-<h2>Next steps</h2>
-<p>Convert unfamiliar labels in the <a href="/tools/ssd-endurance/tbw-dwpd-converter/">TBW &amp; DWPD Converter</a>, then measure counter changes in the <a href="/tools/ssd-endurance/ssd-remaining-endurance-planner/">Remaining Endurance Planner</a>. For cache or virtual workloads, model per-drive distribution before buying. Keep the result with its WAF, reserve, measurement window, and source documentation so a later review can explain why the replacement budget was chosen.</p>
-</div>
-</div>
-</section>
+<div class="container prose"><div data-content-section="chart"><h2>TBW to years chart</h2><p>Find your rating at the top and your daily writes on the left. Each cell is in years, for a new drive with no reserve.</p><div class="table-wrap"><table><thead><tr><th scope="col">Writes a day</th><th scope="col">75 TBW</th><th scope="col">150 TBW</th><th scope="col">300 TBW</th><th scope="col">400 TBW</th><th scope="col">600 TBW</th><th scope="col">1,200 TBW</th><th scope="col">1,400 TBW</th><th scope="col">2,400 TBW</th></tr></thead><tbody><tr><td>20 GB</td><td>10.3</td><td>20.5</td><td>41.1</td><td>50+</td><td>50+</td><td>50+</td><td>50+</td><td>50+</td></tr><tr><td>50 GB</td><td>4.1</td><td>8.2</td><td>16.4</td><td>21.9</td><td>32.9</td><td>50+</td><td>50+</td><td>50+</td></tr><tr><td>60 GB</td><td>3.4</td><td>6.8</td><td>13.7</td><td>18.3</td><td>27.4</td><td>50+</td><td>50+</td><td>50+</td></tr><tr><td>100 GB</td><td>2.1</td><td>4.1</td><td>8.2</td><td>11.0</td><td>16.4</td><td>32.9</td><td>38.4</td><td>50+</td></tr><tr><td>250 GB</td><td>0.8</td><td>1.6</td><td>3.3</td><td>4.4</td><td>6.6</td><td>13.2</td><td>15.3</td><td>26.3</td></tr><tr><td>300 GB</td><td>0.7</td><td>1.4</td><td>2.7</td><td>3.7</td><td>5.5</td><td>11.0</td><td>12.8</td><td>21.9</td></tr><tr><td>500 GB</td><td>0.4</td><td>0.8</td><td>1.6</td><td>2.2</td><td>3.3</td><td>6.6</td><td>7.7</td><td>13.2</td></tr><tr><td>1 TB</td><td>0.2</td><td>0.4</td><td>0.8</td><td>1.1</td><td>1.6</td><td>3.3</td><td>3.8</td><td>6.6</td></tr></tbody></table></div><p>A year count is not an expiry date. It shows when the warranty stops covering wear. Warranties also end after a set time, often three to five years, whichever comes first.</p></div><div data-content-section="method"><h2>How the years are worked out</h2><p><code>years = (TBW rating − TB already written) × 1,000 ÷ GB per day ÷ 365</code></p><p>That is the headline answer. The scenario rows in the result are stricter: the tool multiplies your writes by each WAF and holds back the reserve.</p></div>
+<div data-content-section="factor"><h2>What the write factor (WAF) does here</h2><p>TBW ratings already count the writes your computer sends, as <a href="https://image-us.samsung.com/SamsungUS/b2b/resource/2016/05/31/WHP-SSD-SSDSMARTATTRIBUTES-APR16J.pdf" rel="noopener">Samsung explains</a>. A factor of 1 therefore follows the rating. Use 1.5 or 2 only as a safety case for many small random writes or a drive that is almost full.</p></div>
+<div data-content-section="example"><h2>Example: 600 TBW at 120 GB a day</h2><p>The plain answer is 13.7 years.</p><p>Now the safety case. Five years at 120 GB a day is 219 TB, and a WAF of 1.5 makes that 328.5 TB. Keeping a 20% reserve leaves 480 TB of the rating to use. The drive still passes, and reaches the reserve after 7.3 years.</p></div>
+<div data-content-section="interpret"><h2>Is my drive good enough?</h2><ul><li><strong>10 years or more:</strong> wear is not your problem. Choose on price, speed and warranty.</li><li><strong>5 to 10 years:</strong> fine for most people. Look at the counter once a year.</li><li><strong>Under 5 years:</strong> get a higher TBW rating, a larger drive, or cut the writes.</li></ul><p>A normal home or office PC often writes 20 to 60 GB a day. Video editing, databases and constant downloads can write hundreds.</p></div>
+<div data-content-section="limits"><h2>What this does not tell you</h2><p>TBW is a warranty limit, not a date of failure. Drives also fail early from faulty electronics or power problems, and some run far beyond the rating. Keep a backup in both cases.</p></div>
+<div data-content-section="next"><h2>Next steps</h2><p>Already using the drive? One SMART reading is enough for the <a href="/tools/ssd-endurance/ssd-health-remaining-life-calculator/">SSD Health to Remaining Life Calculator</a>. If the data sheet gives only DWPD, use the <a href="/tools/ssd-endurance/tbw-dwpd-converter/">TBW &amp; DWPD Converter</a>. For a server, try the <a href="/tools/ssd-endurance/nas-ssd-cache-endurance-planner/">NAS cache</a> or <a href="/tools/ssd-endurance/vm-container-ssd-endurance-planner/">VM and container</a> planner.</p></div>
+</div></section>
 </main>
 <div data-footer><footer class="site-footer"><div class="container"><div class="footer-grid"><div><a class="footer-brand" href="/">Data Storage Lab</a><p>Free calculators and guides for planning storage, backups and networks.</p></div><div><h2>Tools by topic</h2><ul><li><a href="/tools/storage-needs/">Storage needs</a></li><li><a href="/tools/nas-configuration/">NAS configuration</a></li><li><a href="/tools/backup-planning/">Backup planning</a></li><li><a href="/tools/network-performance/">Network performance</a></li><li><a href="/tools/cost-power/">Cost &amp; power</a></li><li><a href="/tools/ssd-endurance/">SSD endurance</a></li><li><a href="/tools/field-media/">Field media</a></li><li><a href="/tools/external-storage/">External storage</a></li><li><a href="/tools/developer-storage/">Developer build storage</a></li><li><a href="/tools/postgresql-storage/">PostgreSQL maintenance</a></li></ul></div><div><h2>Learn &amp; verify</h2><ul><li><a href="/guides/">Guides</a></li><li><a href="/reference/">Reference</a></li><li><a href="/compare/">Comparisons</a></li><li><a href="/about/">About</a></li></ul></div><div><h2>Site</h2><ul><li><a href="/tools/">All tools</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy Policy</a></li></ul></div></div><div class="footer-bottom"><span>© <span data-current-year>2026</span> Data Storage Lab</span><span>datastoragelab.com</span></div></div></footer></div>
 </body>

@@ -11,14 +11,14 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://datastoragelab.com/tools/ssd-endurance/nas-ssd-cache-endurance-planner/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/styles.css?v=2fee168d96">
+<link rel="stylesheet" href="/assets/css/styles.css?v=adabfdada3">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z7QV39WJ35">
 </script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Z7QV39WJ35');</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NAS SSD Cache Endurance Planner","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://datastoragelab.com/tools/ssd-endurance/nas-ssd-cache-endurance-planner/"}</script>
-<script defer src="/assets/js/components.js?v=6cb10bb3f2">
+<script defer src="/assets/js/components.js?v=135422df9b">
 </script>
-<script type="module" src="/assets/js/ssd-endurance-tools.mjs?v=6cb10bb3f2">
+<script type="module" src="/assets/js/ssd-endurance-tools.mjs?v=135422df9b">
 </script>
 <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://datastoragelab.com/"},{"@type":"ListItem","position":2,"name":"Storage planning tools","item":"https://datastoragelab.com/tools/"},{"@type":"ListItem","position":3,"name":"SSD Endurance & Write Workload Planning","item":"https://datastoragelab.com/tools/ssd-endurance/"},{"@type":"ListItem","position":4,"name":"NAS SSD Cache Endurance Planner","item":"https://datastoragelab.com/tools/ssd-endurance/nas-ssd-cache-endurance-planner/"}]}</script>
 </head>
@@ -191,7 +191,7 @@
 <p>A two-drive mirrored cache receiving 200 GB per day assigns 200 logical GB per day to each SSD, not 100 GB. With WAF 1.5, each drive sees 300 effective GB per day. Over five years with a 20 percent reserve, the rating you need is about 684 TBW (547.5 TB of writes ÷ 0.8). A 600 TBW drive therefore falls short before existing writes are considered. In a two-drive stripe under this simplified model, the per-drive logical rate becomes 100 GB per day.</p>
 </div>
 <div data-content-section="limits">
-<h2>Assumptions and limitations</h2>
+<h2>Assumptions and limitations</h2><p>TBW ratings already count host writes, so a WAF of 1 follows the rating. The default above 1 is a deliberate safety margin for constant cache traffic.</p>
 <p>The planner cannot infer NAS cache algorithms, metadata churn, cache hit ratio, flush behavior, TRIM, write-back policy, firmware, or vendor-specific mirroring semantics. Read-only cache may not carry the write share assumed here. It does not promise that an endurance rating maps to a physical failure date. Cache activity can be bursty, so a short sample may miss maintenance, sync, rebuild, or backup periods. Treat estimates as a reason to measure rather than a substitute for measurement.</p>
 </div>
 <div data-content-section="next">

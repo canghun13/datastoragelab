@@ -11,7 +11,7 @@
 - [Make your storage plan before you buy hardware.](https://datastoragelab.com/): Free calculators for NAS size, RAID capacity, backup space, transfer time, SSD life and storage cost, with plain guides that show the math.
 - [Privacy Policy](https://datastoragelab.com/privacy/): How Data Storage Lab handles analytics, advertising cookies, tool inputs, email and hosting data, and how to opt out.
 - [Storage planning reference](https://datastoragelab.com/reference/): Lookup tables and formulas for TB and TiB, RAID capacity, transfer times, UPS watts and VA, USB and Thunderbolt, CI storage and PostgreSQL.
-- [Storage planning tools](https://datastoragelab.com/tools/): Browse 56 free calculators for storage size, NAS and RAID, backups, network speed, cost, SSD life, external drives, CI storage and PostgreSQL.
+- [Storage planning tools](https://datastoragelab.com/tools/): Browse 58 free calculators for storage size, NAS and RAID, backups, network speed, cost, SSD life, external drives, CI storage and PostgreSQL.
 
 ## Tool topics
 
@@ -52,7 +52,7 @@
 - [Drive & Enclosure Compatibility Checker](https://datastoragelab.com/tools/external-storage/drive-enclosure-compatibility-checker/): Check whether a 2.5-inch, 3.5-inch, M.2 SATA, or M.2 NVMe drive matches an external enclosure's form factor, protocol, length, and power.
 - [External Storage Performance Troubleshooter](https://datastoragelab.com/tools/external-storage/performance-troubleshooter/): Turn expected speed, measured throughput, negotiated link rate, cable evidence, shared-path use, workload, heat, and drive state into ordered checks.
 - [External Storage Port Topology Planner](https://datastoragelab.com/tools/external-storage/port-topology-planner/): Allocate high-throughput external drives to direct host ports and test hub or dock downstream ports and shared upstream bandwidth for remaining devices.
-- [USB Storage Power Budget Checker](https://datastoragelab.com/tools/external-storage/usb-power-budget-checker/): Check external storage operating and peak power against a documented USB hub or dock budget, reserve, connected devices, and powered ports.
+- [USB Storage Power Budget Checker](https://datastoragelab.com/tools/external-storage/usb-power-budget-checker/): Can your USB port or hub power your drives? Add up watts at start-up, check 500 mA, 900 mA and USB-C limits, and see why drives disconnect.
 - [Field Backup Drive Planner](https://datastoragelab.com/tools/field-media/field-backup-drive-planner/): Calculate portable drive quantities for independent field media copies using daily ingest, trip length, usable capacity, reserve, and spare drives.
 - [Media Offload Time Planner](https://datastoragelab.com/tools/field-media/media-offload-time-planner/): Estimate a camera-card offload window from data size, parallel readers, measured speeds, destination copies, efficiency, and checksum verification.
 - [Memory Card Quantity Planner](https://datastoragelab.com/tools/field-media/memory-card-quantity-planner/): Calculate camera memory-card quantities from photo size, video bitrate, camera count, dual-slot recording, usable space, reserve, and spares.
@@ -74,9 +74,11 @@
 - [PostgreSQL VACUUM FULL Disk Space Checker](https://datastoragelab.com/tools/postgresql-storage/vacuum-full-disk-space-checker/): Check whether a PostgreSQL VACUUM FULL table rewrite fits current free disk while preserving a deliberate storage reserve.
 - [PostgreSQL WAL Retention & Replication Slot Planner](https://datastoragelab.com/tools/postgresql-storage/wal-retention-replication-slot-planner/): Estimate retained PostgreSQL WAL, time to reserved disk, and replication-slot lag capacity from a measured WAL generation rate.
 - [NAS SSD Cache Endurance Planner](https://datastoragelab.com/tools/ssd-endurance/nas-ssd-cache-endurance-planner/): Plan per-drive NAS SSD cache endurance from measured cache writes or estimated ingest, layout behavior, WAF, reserve, and TBW.
-- [SSD Endurance & Lifespan Calculator](https://datastoragelab.com/tools/ssd-endurance/ssd-endurance-lifespan-calculator/): Test SSD TBW against daily host writes, WAF sensitivity, existing writes, reserve, warranty duration, and a planning horizon.
+- [SSD Endurance & Lifespan Calculator](https://datastoragelab.com/tools/ssd-endurance/ssd-endurance-lifespan-calculator/): How many years will 300, 600 or 1,200 TBW last? Enter your daily writes, or use the chart from 20 GB to 1 TB a day. Handles existing writes and reserve.
+- [SSD Health to Remaining Life Calculator](https://datastoragelab.com/tools/ssd-endurance/ssd-health-remaining-life-calculator/): Turn SSD health percentage, total host writes and power-on hours into an estimate of years left. Works with one CrystalDiskInfo or smartctl reading.
+- [SSD Over-Provisioning Calculator](https://datastoragelab.com/tools/ssd-endurance/ssd-overprovisioning-calculator/): Calculate how many GB to leave unpartitioned for 7%, 14% or 28% SSD over-provisioning, with a table for 500 GB to 8 TB drives.
 - [SSD Remaining Endurance Planner](https://datastoragelab.com/tools/ssd-endurance/ssd-remaining-endurance-planner/): Estimate SSD write-rate trend, remaining TBW to a chosen threshold, and replacement preparation timing from SMART or NVMe counters.
-- [TBW to DWPD Calculator & Converter](https://datastoragelab.com/tools/ssd-endurance/tbw-dwpd-converter/): Convert SSD TBW, PBW, DWPD, and daily write budgets using capacity, warranty years, and an optional write amplification factor.
+- [TBW to DWPD Calculator & Converter](https://datastoragelab.com/tools/ssd-endurance/tbw-dwpd-converter/): Convert TBW to DWPD, PBW and GB per day, or DWPD back to TBW. Includes a chart for 1 TB to 8 TB drives and worked answers for common ratings.
 - [VM & Container SSD Endurance Planner](https://datastoragelab.com/tools/ssd-endurance/vm-container-ssd-endurance-planner/): Model VM, container, database-log, snapshot, replication, WAF, and drive-share writes against SSD TBW.
 - [Annual Storage Growth Calculator](https://datastoragelab.com/tools/storage-needs/annual-storage-growth-calculator/): Project how much storage you will need each year from current data and yearly growth, with a reserve and a table for common growth rates.
 - [Computer Backup Storage Planner](https://datastoragelab.com/tools/storage-needs/computer-backup-storage-planner/): Calculate the backup drive size for one or more computers from used space, monthly changes, growth and months of history.
@@ -88,11 +90,11 @@
 ## Guides
 
 - [3-2-1 Backup Explained](https://datastoragelab.com/guides/3-2-1-backup-explained/): The 3-2-1 backup rule in plain words, with four example setups, what does not count as a copy, and the order to build it in.
-- [Backup Retention Basics](https://datastoragelab.com/guides/backup-retention-basics/): How long to keep daily, weekly and monthly backups, with sample policies, the space each one needs, and common mistakes.
+- [Backup Retention Basics](https://datastoragelab.com/guides/backup-retention-basics/): How long to keep daily, weekly and monthly backups: sample retention policies, the space each one needs, and mistakes that erase your history.
 - [CMR vs SMR for NAS](https://datastoragelab.com/guides/cmr-vs-smr-for-nas/): What CMR and SMR hard drives do differently, why SMR struggles in RAID and ZFS, how to check a model, and when SMR is fine.
 - [Field Media Offload and Verification Workflow](https://datastoragelab.com/guides/field-media-offload-verification-workflow/): Build a repeatable camera-card offload workflow with independent destinations, checksums, manifests, custody separation, and a safe card-release rule.
 - [HDD vs SSD for Bulk Storage](https://datastoragelab.com/guides/hdd-vs-ssd-for-bulk-storage/): Compare hard drives and SSDs for a NAS or archive, with December 2026 prices, five-year power costs and where an SSD makes a real difference.
-- [How Much NAS Storage Do I Need?](https://datastoragelab.com/guides/how-much-nas-storage-do-i-need/): A practical, vendor-neutral method for sizing NAS storage with growth, usable capacity, protection, backup copies, and headroom.
+- [How Much NAS Storage Do I Need?](https://datastoragelab.com/guides/how-much-nas-storage-do-i-need/): Most homes need 4 to 16 TB of usable NAS space. Find yours in the size chart, see which drives give that space, then check it with a worked example.
 - [How to Plan an External Storage Connection](https://datastoragelab.com/guides/how-to-plan-an-external-storage-connection/): Plan an external HDD or SSD path by checking enclosure compatibility, cable and port rates, USB power, shared topology, and a controlled benchmark.
 - [How to Plan PostgreSQL Maintenance Storage](https://datastoragelab.com/guides/how-to-plan-postgresql-maintenance-storage/): Plan PostgreSQL table rewrites, index builds, WAL retention, and base backups with measured storage boundaries and recovery evidence.
 - [How to Plan Storage for Git LFS, CI Builds & Container Images](https://datastoragelab.com/guides/how-to-plan-storage-for-git-lfs-ci-builds/): Plan developer build storage across Git LFS, self-hosted runners, build caches, CI artifacts, and container registries without double counting.
@@ -102,6 +104,7 @@
 - [RAID Is Not a Backup](https://datastoragelab.com/guides/raid-is-not-a-backup/): RAID keeps a NAS running when a drive fails. It cannot undo deletion, ransomware, theft or a failed rebuild. See what covers each risk.
 - [Snapshots vs Backups](https://datastoragelab.com/guides/snapshots-vs-backups/): A snapshot undoes mistakes in seconds but shares the fate of its volume. See which failures each one covers and how to use both.
 - [How to Size SSD Endurance for NAS, Cache, VMs & Backups](https://datastoragelab.com/guides/ssd-endurance-for-nas-cache-vms-backups/): Learn how TBW, DWPD, host writes, WAF, cache layouts, VMs, backups, NVMe counters, and SMART Percentage Used inform SSD endurance planning.
+- [Which Enclosure Fits My Drive?](https://datastoragelab.com/guides/which-enclosure-fits-my-drive/): Identify a loose or removed drive in a minute: 2.5 vs 3.5 inch, M.2 SATA vs NVMe, mSATA, notches and lengths, then pick an enclosure that fits.
 
 ## Comparisons
 
@@ -117,6 +120,6 @@
 - [Field Media Copy and Verification Checklist](https://datastoragelab.com/reference/field-media-copy-verification-checklist/): A compact reference for camera-card identity, destination roles, checksum evidence, exception handling, custody, and safe media release.
 - [PostgreSQL Maintenance Storage Formulas](https://datastoragelab.com/reference/postgresql-maintenance-storage-formulas/): Audit formulas for PostgreSQL rewrite space, index-build peaks, WAL retention boundaries, and base-backup streaming capacity.
 - [Storage and RAID Capacity Formulas](https://datastoragelab.com/reference/storage-raid-capacity-formulas/): Formulas for RAID 1, 5, 6 and 10 usable capacity, a lookup table for 2 to 8 drives, efficiency percentages and mixed-size rules.
-- [Decimal TB vs Binary TiB](https://datastoragelab.com/reference/tb-vs-tib/): Understand decimal TB and binary TiB, convert storage units, and interpret the smaller capacity shown by many operating systems.
+- [Decimal TB vs Binary TiB](https://datastoragelab.com/reference/tb-vs-tib/): Convert TB to TiB and back. See 1 TB to 300 TB in a chart, learn why a 4 TB drive shows 3.64, and check which systems use which unit.
 - [UPS Watts, VA, Power Factor, and Runtime](https://datastoragelab.com/reference/ups-watts-va-runtime/): Convert UPS VA to watts at common power factors, see the formulas for load and battery energy, and learn why runtime is not linear.
 - [USB and Thunderbolt External Storage Path Reference](https://datastoragelab.com/reference/usb-thunderbolt-storage-path-reference/): Reference USB and Thunderbolt storage path terms, bits-to-bytes conversion, lowest-common-rate logic, power evidence, M.2 fit layers, and benchmark records.

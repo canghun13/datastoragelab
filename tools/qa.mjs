@@ -7,7 +7,8 @@ import { calculateNasTool } from '../assets/js/phase3-tools.mjs';
 import { calculateBackup, changedShare } from '../assets/js/backup-tools.mjs';
 import { calculateNetwork } from '../assets/js/network-tools.mjs';
 import { calculateCost } from '../assets/js/cost-tools.mjs';
-import { labeledRows, calculateLifespan, calculateConverter, calculateCache, calculateVm, calculateRemaining, normalizeCapacityToGB, normalizeEnduranceToTBW, normalizeExistingWritesToTBW } from '../assets/js/ssd-endurance-tools.mjs';
+import { convertUnits } from '../assets/js/unit-converter.mjs';
+import { calculateHealth, calculateOverprovisioning, headline, labeledRows, calculateLifespan, calculateConverter, calculateCache, calculateVm, calculateRemaining, normalizeCapacityToGB, normalizeEnduranceToTBW, normalizeExistingWritesToTBW } from '../assets/js/ssd-endurance-tools.mjs';
 import { calculateCards, calculateOffload, calculateDriveKit, calculateRotation } from '../assets/js/field-media-tools.mjs';
 import { calculateCompatibility, calculateBottleneck, calculatePower, calculateTopology, calculateTroubleshooter } from '../assets/js/external-storage-tools.mjs';
 import { calculateLfs, calculateArtifacts, calculateCache as calculateBuildCache, calculateRegistry, calculateRunner } from '../assets/js/developer-storage-tools.mjs';
@@ -22,6 +23,7 @@ const expected = [
   'tools/backup-planning/index.html', 'tools/backup-planning/3-2-1-backup-plan-generator/index.html', 'tools/backup-planning/local-cloud-hybrid-backup-selector/index.html', 'tools/backup-planning/backup-retention-calculator/index.html', 'tools/backup-planning/snapshot-storage-planner/index.html', 'tools/backup-planning/offsite-backup-capacity-planner/index.html', 'tools/backup-planning/backup-frequency-selector/index.html', 'tools/backup-planning/recovery-time-estimator/index.html', 'tools/backup-planning/backup-verification-schedule-planner/index.html',
   'tools/network-performance/index.html', 'tools/network-performance/cloud-backup-transfer-time-calculator/index.html', 'tools/network-performance/local-network-transfer-time-calculator/index.html', 'tools/network-performance/backup-window-calculator/index.html', 'tools/network-performance/network-tier-selector/index.html', 'tools/network-performance/concurrent-user-bandwidth-planner/index.html', 'tools/network-performance/video-editing-network-planner/index.html',
   'tools/cost-power/index.html', 'tools/cost-power/nas-vs-cloud-five-year-cost-calculator/index.html', 'tools/cost-power/das-vs-nas-cost-calculator/index.html', 'tools/cost-power/drive-cost-per-usable-tb-calculator/index.html', 'tools/cost-power/storage-electricity-cost-calculator/index.html', 'tools/cost-power/drive-replacement-reserve-calculator/index.html', 'tools/cost-power/ups-size-runtime-calculator/index.html', 'tools/cost-power/full-storage-system-budget-planner/index.html',
+  'tools/ssd-endurance/ssd-health-remaining-life-calculator/index.html', 'tools/ssd-endurance/ssd-overprovisioning-calculator/index.html', 'guides/which-enclosure-fits-my-drive/index.html',
   'tools/ssd-endurance/index.html', 'tools/ssd-endurance/ssd-endurance-lifespan-calculator/index.html', 'tools/ssd-endurance/tbw-dwpd-converter/index.html', 'tools/ssd-endurance/nas-ssd-cache-endurance-planner/index.html', 'tools/ssd-endurance/vm-container-ssd-endurance-planner/index.html', 'tools/ssd-endurance/ssd-remaining-endurance-planner/index.html',
   'tools/field-media/index.html', 'tools/field-media/memory-card-quantity-planner/index.html', 'tools/field-media/media-offload-time-planner/index.html', 'tools/field-media/field-backup-drive-planner/index.html', 'tools/field-media/memory-card-rotation-planner/index.html',
   'tools/external-storage/index.html', 'tools/external-storage/drive-enclosure-compatibility-checker/index.html', 'tools/external-storage/connection-bottleneck-planner/index.html', 'tools/external-storage/usb-power-budget-checker/index.html', 'tools/external-storage/port-topology-planner/index.html', 'tools/external-storage/performance-troubleshooter/index.html',
@@ -76,8 +78,8 @@ check(/data-tool="media"[^\n]*nth-child\(1\)[^}]*width\s*:\s*23%/.test(nasToolCs
 check(/@media\s*\(min-width:\s*901px\)\s*\{[\s\S]*?\.field-grid\s*\{[^}]*align-items\s*:\s*stretch/.test(nasToolCss), 'Two-column field grids must use shared row tracks above the single-column breakpoint');
 check(/\.field-grid\s*>\s*\.field\s*\{[^}]*display\s*:\s*grid[^}]*grid-template-rows\s*:\s*subgrid[^}]*grid-row\s*:\s*span\s*4/.test(nasToolCss), 'Two-column fields must span the shared label, control, helper, and error tracks');
 check(/\.field-grid\s*>\s*\.field\s*>\s*:is\([^}]*\)\s*\{[^}]*grid-row\s*:\s*2/.test(nasToolCss) && /\.field-grid\s*>\s*\.field\s*>\s*\.error\s*\{[^}]*grid-row\s*:\s*4/.test(nasToolCss), 'Field controls and errors must retain their shared grid tracks');
-check(staticFormPages.length === 49 && staticFormPages.every((path) => file(path).includes('class="field-grid"')), 'Every static calculator form must use the shared field-grid alignment pattern');
-check(calculatorPages.length === 56 && file('assets/js/cost-tools.mjs').includes('class="field-grid"'), 'Every calculator, including runtime cost forms, must use the shared alignment pattern');
+check(staticFormPages.length === 51 && staticFormPages.every((path) => file(path).includes('class="field-grid"')), 'Every static calculator form must use the shared field-grid alignment pattern');
+check(calculatorPages.length === 58 && file('assets/js/cost-tools.mjs').includes('class="field-grid"'), 'Every calculator, including runtime cost forms, must use the shared alignment pattern');
 check(cmrSmrChecker.includes('data-tool="cmr"'), 'CMR vs SMR checker shell is incomplete');
 check(/\.form-card\[data-tool="cmr"\]\s*\+\s*\.results\s+table\s*\{[^}]*width\s*:\s*max\(100%,\s*42rem\)[^}]*table-layout\s*:\s*fixed/.test(nasToolCss), 'CMR vs SMR mobile table must reserve readable table-wide width');
 check(/data-tool="cmr"[^\n]*nth-child\(1\)[^}]*width\s*:\s*22%/.test(nasToolCss) && /data-tool="cmr"[^\n]*nth-child\(2\)[^}]*width\s*:\s*30%/.test(nasToolCss) && /data-tool="cmr"[^\n]*nth-child\(3\)[^}]*width\s*:\s*48%/.test(nasToolCss), 'CMR vs SMR mobile columns must retain area, requirement, and why allocation');
@@ -383,6 +385,19 @@ near(calculateCache(cacheHand).result.per, 140, 'Cache planner must size for the
 near(calculateCache({ ...cacheHand, layout: 'mirror' }).result.required, 684.375, 'Cache reserve: 547.5 / 0.8');
 near(calculateVm({ vms: 1, perVm: 100, containers: 0, logs: 0, snapshots: 0, copies: 1, shares: '25,75', capacity: 1000, rated: 1200, existing: 0, waf: 1, years: 5 }).result.per, 75, 'VM planner must size for the busiest drive');
 check(labeledRows(calculateCache(cacheHand).result, 'cache').every(([label, value]) => label.length > 8 && value !== 'Not available'), 'SSD results need readable labels');
+const healthInput = { health: 80, written: 100, hours: 8000, perDay: 8, rated: 600, enduranceUnit: 'TBW' };
+const healthHand = calculateHealth(healthInput).result;
+near(healthHand.daily, 100, 'Health: 100 TB over 1,000 days'); near(healthHand.healthYears, 4000 / 365, 'Health: 20% used in 1,000 days leaves 4,000');
+near(healthHand.ratingYears, 5000 / 365, 'Health: 500 TB left at 100 GB/day'); near(healthHand.projected, 500, 'Health: 100 TB is 20%');
+check(healthHand.limit === 'health' && headline(healthHand, 'health')[0] === 'About 11 years left at this pace', 'Health: shorter limit must lead');
+check(calculateHealth({ ...healthInput, health: 100 }).result.healthYears === null, 'Health: 100% cannot give a trend');
+check(headline(calculateHealth({ ...healthInput, health: 0 }).result, 'health')[0].includes('no life left') && headline(calculateHealth({ ...healthInput, written: 700 }).result, 'health')[0].includes('Past'), 'Health: exhausted states');
+for (const [fn, input] of [[calculateHealth, healthInput], [calculateOverprovisioning, { flash: 1024, usable: 1000, target: 28, data: 600 }]]) for (const name of Object.keys(input).filter((key) => key !== 'enduranceUnit')) for (const bad of ['', undefined, 'x', -1]) check(fn({ ...input, [name]: bad }).errors?.[name], `${name}: invalid ${bad} accepted`);
+const spare = calculateOverprovisioning({ flash: 1024, usable: 1000, target: 28, data: 600 }).result;
+near(spare.partition, 800, 'Over-provisioning: 1024 / 1.28'); near(spare.leave, 200, 'Over-provisioning: leave 200 GB');
+check(calculateOverprovisioning({ flash: 1024, usable: 960, target: 5, data: 0 }).result.met && !calculateOverprovisioning({ flash: 1024, usable: 1000, target: 28, data: 900 }).result.fits, 'Over-provisioning: met and does-not-fit states');
+near(convertUnits(1.099511627776, 'TB').TiB, 1, 'TB to TiB'); near(convertUnits(1, 'TiB').GB, 1099.511627776, 'TiB to GB'); check(convertUnits('', 'TB') === null && convertUnits(-1, 'TB') === null, 'Unit converter input');
+check(headline(calculateLifespan({ ...lifespanAudit, writes: 100 }).result, 'lifespan')[0] === 'About 16.4 years to reach 600 TBW', 'Lifespan: 600 TBW at 100 GB/day is 16.4 years');
 const vmUnitAudit = { vms:4, perVm:20, containers:30, logs:40, snapshots:25, copies:2, shares:'50,50', capacity:1000, capacityUnit:'GB', rated:1200, enduranceUnit:'TBW', existing:0, existingUnit:'TB', waf:1.7, years:5 };
 check(Math.abs(calculateVm(vmUnitAudit).result.margin - calculateVm({...vmUnitAudit, capacity:1, capacityUnit:'TB', rated:1.2, enduranceUnit:'PBW', existing:0, existingUnit:'PB'}).result.margin) < 1e-12, 'VM planner selectable unit equivalence failed');
 const remainingUnitAudit = { rated:600, enduranceUnit:'TBW', capacity:1000, capacityUnit:'GB', unit:'tb', previous:100, current:115, days:30, smart:20, threshold:80, growth:10, lead:60 };

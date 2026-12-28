@@ -11,14 +11,14 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://datastoragelab.com/tools/ssd-endurance/vm-container-ssd-endurance-planner/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/styles.css?v=2fee168d96">
+<link rel="stylesheet" href="/assets/css/styles.css?v=adabfdada3">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z7QV39WJ35">
 </script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Z7QV39WJ35');</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"VM and Container SSD Endurance Planner","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://datastoragelab.com/tools/ssd-endurance/vm-container-ssd-endurance-planner/"}</script>
-<script defer src="/assets/js/components.js?v=6cb10bb3f2">
+<script defer src="/assets/js/components.js?v=135422df9b">
 </script>
-<script type="module" src="/assets/js/ssd-endurance-tools.mjs?v=6cb10bb3f2">
+<script type="module" src="/assets/js/ssd-endurance-tools.mjs?v=135422df9b">
 </script>
 <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://datastoragelab.com/"},{"@type":"ListItem","position":2,"name":"Storage planning tools","item":"https://datastoragelab.com/tools/"},{"@type":"ListItem","position":3,"name":"SSD Endurance & Write Workload Planning","item":"https://datastoragelab.com/tools/ssd-endurance/"},{"@type":"ListItem","position":4,"name":"VM & Container SSD Endurance Planner","item":"https://datastoragelab.com/tools/ssd-endurance/vm-container-ssd-endurance-planner/"}]}</script>
 </head>
@@ -179,7 +179,7 @@
 <p>Four VMs at 20 GB per day create 80 GB daily. Add 30 GB for containers, 40 GB for logs, and 25 GB for snapshots: total logical writes are 175 GB per day. A two-times copy multiplier makes 350 GB, and a 50 percent drive share makes 175 GB per drive. With WAF 1.7, each drive sees 297.5 effective GB daily. Across five years, required endurance is about 543 TBW before existing writes.</p>
 </div>
 <div data-content-section="limits">
-<h2>Assumptions and limitations</h2>
+<h2>Assumptions and limitations</h2><p>The example WAF of 1.7 is cautious. Makers rate TBW by what the host sends, so enter 1 if you want to compare with the rating directly.</p>
 <p>This planner does not estimate IOPS, latency, guest filesystem behavior, TRIM, ZFS or parity penalties, fsync patterns, burst queues, compression, deduplication, or storage-controller policy. The copy multiplier is deliberately simple and must be matched to the architecture. It cannot guarantee that a rating reaches a date or protect a VM from corruption. Workload categories are planning handles; validate them with counters, logs, backup reports, and a representative observation window.</p>
 </div>
 <div data-content-section="next">

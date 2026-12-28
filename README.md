@@ -2,7 +2,7 @@
 
 Static site at https://datastoragelab.com/ with free storage, NAS, RAID, backup, network and SSD calculators. Plain HTML, CSS and JavaScript on GitHub Pages. No build step and no dependencies.
 
-101 public pages: 56 tools, 15 guides, 8 references, 4 comparisons, 13 hubs and 5 basic pages, plus `404.html`.
+104 public pages: 58 tools, 16 guides, 8 references, 4 comparisons, 13 hubs and 5 basic pages, plus `404.html`.
 
 ## Working on it
 

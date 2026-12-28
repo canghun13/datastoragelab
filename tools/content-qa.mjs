@@ -32,11 +32,11 @@ const hubPages = [
   'tools/postgresql-storage/index.html',
 ];
 const basicPages = ['index.html', 'tools/index.html', 'about/index.html', 'contact/index.html', 'privacy/index.html'];
-const expectedCounts = { public: 101, tool: 56, guide: 15, reference: 8, comparison: 4, hub: 13, basic: 5 };
+const expectedCounts = { public: 104, tool: 58, guide: 16, reference: 8, comparison: 4, hub: 13, basic: 5 };
 
-check(publicPages.length === expectedCounts.public, `Expected 101 public pages, found ${publicPages.length}`);
-check(toolPages.length === expectedCounts.tool, `Expected 56 tools, found ${toolPages.length}`);
-check(guidePages.length === expectedCounts.guide, `Expected 15 guides, found ${guidePages.length}`);
+check(publicPages.length === expectedCounts.public, `Expected 104 public pages, found ${publicPages.length}`);
+check(toolPages.length === expectedCounts.tool, `Expected 58 tools, found ${toolPages.length}`);
+check(guidePages.length === expectedCounts.guide, `Expected 16 guides, found ${guidePages.length}`);
 check(referencePages.length === expectedCounts.reference, `Expected 8 references, found ${referencePages.length}`);
 check(comparisonPages.length === expectedCounts.comparison, `Expected 4 comparisons, found ${comparisonPages.length}`);
 check(hubPages.every((path) => publicPages.includes(path)), 'One or more expected hubs are missing');

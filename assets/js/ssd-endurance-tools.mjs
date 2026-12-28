@@ -52,7 +52,7 @@ export function calculateLifespan(input) {
   });
   const base = scenarios[1];
   if (scenarios.some(s => ![s.effective, s.required, s.headroom].every(finite) || (s.years !== null && !finite(s.years)) || (s.margin !== null && !finite(s.margin)))) return { errors: { writes: 'These values exceed the supported numeric range. Reduce the workload or planning horizon.' } };
-  return { result: { rated, remaining, usable, scenarios, ratedDwpd: tbwToDwpd(rated, capacity, input.warranty), actualDwpd: base.effective / capacity, maxLogical: usable * 1000 / (365 * num(input.warranty) * num(input.base)), status: base.margin === null ? 'No write-rate forecast' : status(base.margin) } };
+  return { result: { rated, remaining, usable, simpleYears: calculateYearsToRating(remaining, num(input.writes)), scenarios, ratedDwpd: tbwToDwpd(rated, capacity, input.warranty), actualDwpd: base.effective / capacity, maxLogical: usable * 1000 / (365 * num(input.warranty) * num(input.base)), status: base.margin === null ? 'No write-rate forecast' : status(base.margin) } };
 }
 export function calculateConverter(input) {
   const errors = {};
@@ -91,6 +91,29 @@ export function calculateVm(input) {
   if (existing >= rated) return { errors: { existing: 'Endurance exhausted: existing writes meet or exceed rated TBW.' } };
   const per = total * num(input.copies) * Math.max(...shares) / 100, effective = per * num(input.waf), required = calculateRequiredTBW(effective, input.years), remaining = rated - existing, margin = calculateEnduranceMargin(remaining, required);
   return { result: { vm, total, per, effective, required, dwpd: required * 1000 / (capacity * 365 * num(input.years)), margin, largest: [['VMs',vm],['Containers',num(input.containers)],['Database and logs',num(input.logs)],['Snapshots',num(input.snapshots)]].sort((a,b)=>b[1]-a[1])[0][0], status: status(margin) } };
+}
+// One reading only: health %, total writes and power-on time since new.
+export function calculateHealth(input) {
+  const errors = {};
+  const read = (key, min, max) => { const value = provided(input[key]) ? num(input[key]) : NaN; if (!finite(value) || value < min || value > max) errors[key] = `Enter a value from ${min} to ${max}.`; return value; };
+  const health = read('health', 0, 100), written = read('written', 0.001, 1000000), hours = read('hours', 1, 1000000), perDay = read('perDay', 0.1, 24), ratedInput = read('rated', 0.001, 1000000);
+  if (Object.keys(errors).length) return { errors };
+  const rated = normalizeEnduranceToTBW(ratedInput, input.enduranceUnit), days = hours / perDay, daily = written * 1000 / days, used = 100 - health;
+  const healthYears = used > 0 ? days * health / used / 365 : null;
+  const ratingYears = Math.max(0, rated - written) * 1000 / daily / 365;
+  return { result: { days, daily, used, rated, ratingUsed: written / rated * 100, healthYears, ratingYears,
+    projected: used > 0 ? written / (used / 100) : null, years: healthYears === null ? ratingYears : Math.min(healthYears, ratingYears), limit: healthYears !== null && healthYears < ratingYears ? 'health' : 'rating' } };
+}
+
+// Spare flash as a share of the space you can use, the way drive makers quote it.
+export function calculateOverprovisioning(input) {
+  const errors = {};
+  const read = (key, min, max) => { const value = provided(input[key]) ? num(input[key]) : NaN; if (!finite(value) || value < min || value > max) errors[key] = `Enter a value from ${min} to ${max}.`; return value; };
+  const flash = read('flash', 1, 1000000), usable = read('usable', 1, 1000000), target = read('target', 0, 200), data = read('data', 0, 1000000);
+  if (!errors.flash && !errors.usable && usable > flash) errors.usable = 'Usable size cannot be larger than the flash inside the drive.';
+  if (Object.keys(errors).length) return { errors };
+  const builtIn = (flash - usable) / usable * 100, partition = Math.min(usable, flash / (1 + target / 100)), leave = usable - partition;
+  return { result: { builtIn, partition, leave, leaveShare: leave / usable * 100, final: (flash - partition) / partition * 100, room: partition - data, met: builtIn >= target, fits: data <= partition } };
 }
 export function calculateRemaining(input) {
   const errors = {};
@@ -153,6 +176,18 @@ function renderRemaining(node, result) {
 
 export function labeledRows(result, type) {
   const amount = (value, unit) => Number.isFinite(value) ? `${value.toLocaleString('en-US', value !== 0 && Math.abs(value) < .01 ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: 2 })}${unit}` : 'Not available';
+  const span = (years) => years === null ? 'Not measurable yet' : years > 50 ? 'More than 50 years' : years < 1 ? amount(years * 12, ' months') : amount(years, ' years');
+  if (type === 'health') return [
+    ['Average writes since new', amount(result.daily, ' GB/day')], ['Time in use so far', span(result.days / 365)],
+    ['Life the drive reports as used', amount(result.used, '%')], ['Share of the TBW rating used', amount(result.ratingUsed, '%')],
+    ['Time left by reported health', span(result.healthYears)], ['Time left by TBW rating', span(result.ratingYears)],
+    ['Total writes when health reaches 0%', result.projected === null ? 'Not measurable yet' : amount(result.projected, ' TB')]
+  ];
+  if (type === 'overprovisioning') return [
+    ['Spare space now', amount(result.builtIn, '%')], ['Partition size to use', amount(result.partition, ' GB')],
+    ['Leave unpartitioned', amount(result.leave, ' GB')], ['Share of the drive you give up', amount(result.leaveShare, '%')],
+    ['Spare space after', amount(result.final, '%')], [result.fits ? 'Room left for new files' : 'Files that do not fit', amount(Math.abs(result.room), ' GB')]
+  ];
   if (type === 'converter') return [
     ['Total writes covered', amount(result.tbw, ' TBW')], ['Same figure in PBW', amount(result.pbw, ' PBW')],
     ['Drive writes per day', amount(result.dwpd, ' DWPD')], ['Write budget per day', amount(result.gbDay, ' GB')],
@@ -169,10 +204,29 @@ export function labeledRows(result, type) {
     : [['Writes from VMs', amount(result.vm, ' GB/day')], ['Writes from all sources', amount(result.total, ' GB/day')], ['Largest source', result.largest], ...shared];
 }
 
+// Plain first answer for tools whose question is "how long" or "how much".
+export function headline(result, type) {
+  const fixed = (value, digits = 1) => value.toLocaleString('en-US', { maximumFractionDigits: digits });
+  if (type === 'lifespan' && result.simpleYears !== null) return [`${result.simpleYears > 50 ? 'More than 50' : `About ${fixed(result.simpleYears)}`} years to reach ${fixed(result.rated, 2)} TBW`, `This is the plain answer: remaining rating ÷ daily writes. With your reserve and the base write factor, the outlook is “${result.status}”. The table shows all three cases.`];
+  if (type === 'health') {
+    if (result.used >= 100) return ['The drive reports no life left', 'Copy your data now and replace the drive. It may keep working for a while, but do not plan on it.'];
+    if (result.ratingUsed >= 100) return ['Past its TBW rating', 'The warranty no longer covers wear. Many drives go on working, but keep a current backup and plan the replacement.'];
+    const text = result.years > 50 ? 'More than 50 years' : result.years < 1 ? `About ${fixed(result.years * 12)} months` : `About ${fixed(result.years)} years`;
+    return [`${text} left at this pace`, result.healthYears === null ? 'Health is still 100%, so this uses the TBW rating only. Check again after the figure drops.' : result.limit === 'health' ? 'The health figure runs out before the TBW rating, so it sets the estimate.' : 'The TBW rating runs out before the health figure, so it sets the estimate.'];
+  }
+  if (type === 'overprovisioning') {
+    if (!result.fits) return ['Your files need more room', `The target leaves ${fixed(result.partition, 0)} GB for files. Lower the target or choose a larger drive.`];
+    return result.met ? ['The drive already meets your target', 'You do not need to leave extra space unpartitioned.'] : [`Leave ${fixed(result.leave, 0)} GB unpartitioned`, `Make the partition ${fixed(result.partition, 0)} GB. The controller can treat the rest as spare space.`];
+  }
+  return null;
+}
+
 const render = (node, result, type) => {
   if (type === 'remaining') return renderRemaining(node, result);
   const rows = type === 'lifespan' ? result.scenarios.map((s) => `<tr><th>${s.name} WAF</th><td>${formatDuration(s.years)}</td><td>${formatWriteVolume(s.required)}</td><td>${s.margin === null ? 'Not applicable' : s.margin.toFixed(2) + '×'}</td></tr>`).join('') : labeledRows(result, type).map(([label, value]) => `<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('');
+  const simple = headline(result, type);
   node.hidden = false; node.querySelector('[data-result-title]').textContent = result.status ? `${result.status} endurance outlook` : 'Converted endurance metrics'; node.querySelector('[data-result-summary]').textContent = result.exceeded ? 'Current writes exceed the rated TBW. Treat the estimate as a planning warning, not a physical failure prediction.' : type === 'lifespan' ? `Reserve retains ${(result.remaining - result.usable).toLocaleString(undefined,{maximumFractionDigits:2})} TB; results compare each scenario with ${result.usable.toLocaleString(undefined,{maximumFractionDigits:2})} TB of usable endurance.` : 'Results use decimal GB and TB. Review measured writes and vendor documentation before purchase or replacement.'; node.querySelector('[data-result-rows]').innerHTML = rows;
+  if (simple) { node.querySelector('[data-result-title]').textContent = simple[0]; node.querySelector('[data-result-summary]').textContent = simple[1]; }
   if (type === 'lifespan' && result.scenarios[1].margin === null) {
     node.querySelector('[data-result-title]').textContent = 'No write-rate forecast';
     node.querySelector('[data-result-summary]').textContent = `At 0 GB/day, the modeled write requirement is 0 TB and usable endurance remains ${result.usable.toLocaleString(undefined,{maximumFractionDigits:2})} TB. A finite threshold date and endurance margin cannot be calculated. Enter a positive measured rate to forecast; zero writes do not imply an unlimited physical lifespan.`;
@@ -252,7 +306,7 @@ document.querySelectorAll('[data-ssd-form]').forEach((form) => {
   });
   const calculate = () => {
     const input = Object.fromEntries(new FormData(form));
-    const fn = ({ lifespan: calculateLifespan, converter: calculateConverter, cache: calculateCache, vm: calculateVm, remaining: calculateRemaining })[type];
+    const fn = ({ lifespan: calculateLifespan, converter: calculateConverter, cache: calculateCache, vm: calculateVm, remaining: calculateRemaining, health: calculateHealth, overprovisioning: calculateOverprovisioning })[type];
     const output = fn(input); clearErrors();
     if (output.errors) {
       Object.entries(output.errors).forEach(([key, msg]) => {
