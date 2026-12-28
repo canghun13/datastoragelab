@@ -75,7 +75,7 @@ export function calculateCache(input) {
   if (input.layout === 'custom' && (shares.length !== num(input.drives) || shares.some((x) => !finite(x) || x < 0) || Math.abs(shares.reduce((a,b)=>a+b,0)-100) > .01)) errors.shares = 'Custom shares must match drive count and total 100%.';
   if (Object.keys(errors).length) return { errors };
   const capacity = normalizeCapacityToGB(input.capacity, input.capacityUnit), rated = normalizeEnduranceToTBW(input.rated, input.enduranceUnit), existing = normalizeExistingWritesToTBW(input.existing || 0, input.existingUnit);
-  const per = distributeWritesPerDrive(logical, input.layout, num(input.drives), shares)[0], effective = calculateEffectiveWrites(per, input.waf), required = calculateRequiredTBW(effective, input.years) * (1 + num(input.reserve) / 100), remaining = rated - existing;
+  const per = distributeWritesPerDrive(logical, input.layout, num(input.drives), shares).reduce((most, value) => Math.max(most, value), 0), effective = calculateEffectiveWrites(per, input.waf), required = calculateRequiredTBW(effective, input.years) / (1 - num(input.reserve) / 100), remaining = rated - existing;
   if (existing >= rated) return { errors: { existing: 'Endurance exhausted: existing writes meet or exceed rated TBW.' } };
   return { result: { logical, per, effective, required, dwpd: required * 1000 / (capacity * 365 * num(input.years)), years: calculateYearsToRating(remaining, effective), margin: calculateEnduranceMargin(remaining, required), status: status(calculateEnduranceMargin(remaining, required)) } };
 }
@@ -89,7 +89,7 @@ export function calculateVm(input) {
   if (Object.keys(errors).length) return { errors };
   const capacity = normalizeCapacityToGB(input.capacity, input.capacityUnit), rated = normalizeEnduranceToTBW(input.rated, input.enduranceUnit), existing = normalizeExistingWritesToTBW(input.existing || 0, input.existingUnit);
   if (existing >= rated) return { errors: { existing: 'Endurance exhausted: existing writes meet or exceed rated TBW.' } };
-  const per = total * num(input.copies) * shares[0] / 100, effective = per * num(input.waf), required = calculateRequiredTBW(effective, input.years), remaining = rated - existing, margin = calculateEnduranceMargin(remaining, required);
+  const per = total * num(input.copies) * Math.max(...shares) / 100, effective = per * num(input.waf), required = calculateRequiredTBW(effective, input.years), remaining = rated - existing, margin = calculateEnduranceMargin(remaining, required);
   return { result: { vm, total, per, effective, required, dwpd: required * 1000 / (capacity * 365 * num(input.years)), margin, largest: [['VMs',vm],['Containers',num(input.containers)],['Database and logs',num(input.logs)],['Snapshots',num(input.snapshots)]].sort((a,b)=>b[1]-a[1])[0][0], status: status(margin) } };
 }
 export function calculateRemaining(input) {
@@ -151,9 +151,27 @@ function renderRemaining(node, result) {
   node.hidden = false;
 }
 
+export function labeledRows(result, type) {
+  const amount = (value, unit) => Number.isFinite(value) ? `${value.toLocaleString('en-US', value !== 0 && Math.abs(value) < .01 ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: 2 })}${unit}` : 'Not available';
+  if (type === 'converter') return [
+    ['Total writes covered', amount(result.tbw, ' TBW')], ['Same figure in PBW', amount(result.pbw, ' PBW')],
+    ['Drive writes per day', amount(result.dwpd, ' DWPD')], ['Write budget per day', amount(result.gbDay, ' GB')],
+    ['Write budget per year', amount(result.tbYear, ' TB')], ['Full-drive writes in total', amount(result.full, '')],
+    ...(result.logical === null ? [] : [['Daily budget after WAF', amount(result.logical, ' GB')]])
+  ];
+  const shared = [
+    ['Busiest drive, before WAF', amount(result.per, ' GB/day')], ['Busiest drive, after WAF', amount(result.effective, ' GB/day')],
+    [type === 'cache' ? 'TBW rating needed, with reserve' : 'TBW rating needed', amount(result.required, ' TBW')],
+    ['Same need as DWPD', amount(result.dwpd, ' DWPD')], ['Remaining rating ÷ need', amount(result.margin, '×')]
+  ];
+  return type === 'cache'
+    ? [['Writes reaching the cache', amount(result.logical, ' GB/day')], ...shared, ['Time to the full rating', amount(result.years, ' years')]]
+    : [['Writes from VMs', amount(result.vm, ' GB/day')], ['Writes from all sources', amount(result.total, ' GB/day')], ['Largest source', result.largest], ...shared];
+}
+
 const render = (node, result, type) => {
   if (type === 'remaining') return renderRemaining(node, result);
-  const rows = type === 'lifespan' ? result.scenarios.map((s) => `<tr><th>${s.name} WAF</th><td>${formatDuration(s.years)}</td><td>${formatWriteVolume(s.required)}</td><td>${s.margin === null ? 'Not applicable' : s.margin.toFixed(2) + '×'}</td></tr>`).join('') : Object.entries(result).filter(([,v]) => typeof v === 'number').slice(0, 6).map(([key, value]) => `<tr><th>${key.replace(/([A-Z])/g, ' $1')}</th><td>${Number.isFinite(value) ? value.toLocaleString(undefined,{maximumFractionDigits:2}) : 'Not available'}</td></tr>`).join('');
+  const rows = type === 'lifespan' ? result.scenarios.map((s) => `<tr><th>${s.name} WAF</th><td>${formatDuration(s.years)}</td><td>${formatWriteVolume(s.required)}</td><td>${s.margin === null ? 'Not applicable' : s.margin.toFixed(2) + '×'}</td></tr>`).join('') : labeledRows(result, type).map(([label, value]) => `<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('');
   node.hidden = false; node.querySelector('[data-result-title]').textContent = result.status ? `${result.status} endurance outlook` : 'Converted endurance metrics'; node.querySelector('[data-result-summary]').textContent = result.exceeded ? 'Current writes exceed the rated TBW. Treat the estimate as a planning warning, not a physical failure prediction.' : type === 'lifespan' ? `Reserve retains ${(result.remaining - result.usable).toLocaleString(undefined,{maximumFractionDigits:2})} TB; results compare each scenario with ${result.usable.toLocaleString(undefined,{maximumFractionDigits:2})} TB of usable endurance.` : 'Results use decimal GB and TB. Review measured writes and vendor documentation before purchase or replacement.'; node.querySelector('[data-result-rows]').innerHTML = rows;
   if (type === 'lifespan' && result.scenarios[1].margin === null) {
     node.querySelector('[data-result-title]').textContent = 'No write-rate forecast';

@@ -95,12 +95,17 @@ Overlapping pages and their jobs: a guide explains how to decide, a tool calcula
 ## 9. Next
 
 1. AdSense is on hold (section 2). When the owner restarts it: code through `sync-layout.mjs`, `ads.txt`, and Google's consent message for Europe.
-2. The 23 newer tools (SSD, field media, external storage, developer, PostgreSQL) and 11 hub texts still use the older, stiffer writing. Rewrite them in the style of the 33 updated tools.
+2. 11 hub texts still use the older, stiffer writing. The 23 newer tools were read and do not need a rewrite.
 3. After two to four weeks, compare Search Console with this baseline: 28 days to 2026-12-19, 564 impressions and 2 clicks, 21 URLs "Discovered, currently not indexed".
 
 ## 10. Work log
 
 Newest first. A few lines each.
+
+### 2026-12-28: remaining 23 calculators checked
+
+- Default results of all 23 were recomputed by hand. 21 were right. The NAS cache and VM planners sized only the first drive when shares were uneven, and now use the busiest one. The cache reserve now works like the lifespan calculator (÷ 0.8, not × 1.2).
+- SSD result tables had bare names such as "PER 200". They now have labels and units.
 
 ### 2026-12-28: backup and SSD hubs rewritten for search
 
