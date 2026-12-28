@@ -114,6 +114,10 @@ Overlapping pages and their jobs: a guide explains how to decide, a tool calcula
 
 Newest first. A few lines each.
 
+### 2026-12-28: cut-off drop-downs
+
+- Unit drop-downs on the SSD pages cut "TBW" short on desktop, and ten other calculators cut long choices. Unit lists are now wider, and long lists carry `class="field wide"` to take a full row. Use it for any new drop-down with long choices. On 360 px phones a few very long choices are still shortened in the closed box; the opened list shows them in full.
+
 ### 2026-12-28: weekly review, three new pages, six stronger ones
 
 - **What the files showed:** Bing searches cluster on SSD life, TB vs TiB, and which enclosure fits a drive, mostly as very specific questions ("1200 tbw how many years", "95tb in tib", "my ssd health is 86 percent").

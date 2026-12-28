@@ -127,7 +127,8 @@ input, select { width: 100%; border: 1px solid #bcccdc; border-radius: 8px; colo
 .ssd-unit-group > input, .ssd-unit-group > .input-wrap input { border-radius: 8px; }
 .ssd-unit-group > .input-wrap input { width: 100%; }
 .ssd-unit-select, .ssd-unit-addon { flex: 1 1 4.75rem; width: auto; min-width: min(100%, 4.75rem); min-height: 44px; border: 1px solid #bcccdc; border-radius: 8px; background: #f7fafc; color: var(--ink-soft); }
-.ssd-unit-select { padding: .58rem 1.5rem .58rem .65rem; }
+.ssd-unit-select { padding: .58rem .3rem .58rem .5rem; flex: 0 0 5.75rem; min-width: 5.75rem; }
+.ssd-unit-group:has(> .ssd-unit-select) > :is(input, .input-wrap) { min-width: 5.5rem; flex-basis: 5.5rem; }
 .ssd-unit-addon { display: inline-flex; align-items: center; padding: .58rem .7rem; font-size: .82rem; font-weight: 700; }
 .ssd-unit-group:focus-within { outline: 3px solid #f59e0b; outline-offset: 3px; border-radius: 8px; }
 .ssd-unit-group:focus-within input, .ssd-unit-group:focus-within select { outline: 0; }
@@ -238,3 +239,5 @@ tr:last-child td { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 .page-hero .updated { font-size: .9rem; opacity: .8; }
 .unit-answer { font-size: 1.4rem; font-weight: 700; margin: .5rem 0 1rem; }
+/* Drop-downs with long choices get the full row so the choice is readable. */
+.field-grid > .field.wide { grid-column: 1 / -1; }
