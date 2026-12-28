@@ -1,23 +1,22 @@
 # Data Storage Lab
 
-Static GitHub Pages site for vendor-neutral home and small-team storage planning.
+Static site at https://datastoragelab.com/ with free storage, NAS, RAID, backup, network and SSD calculators. Plain HTML, CSS and JavaScript on GitHub Pages. No build step and no dependencies.
 
-The published inventory has 101 public pages: 56 tools, 15 guides, eight references, four comparisons, 13 hubs, and five foundational pages. It covers storage needs, NAS configuration, backup planning, network performance, lifecycle cost, power protection, SSD endurance, field media offload, external storage connection planning, developer build storage, and PostgreSQL maintenance storage.
+101 public pages: 56 tools, 15 guides, 8 references, 4 comparisons, 13 hubs and 5 basic pages, plus `404.html`.
 
-Run automated QA with the bundled Node runtime when Node is not on PATH:
+## Working on it
 
-```powershell
-& 'C:\Users\song\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe' tools\qa.mjs
-& 'C:\Users\song\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe' tools\content-qa.mjs
+Needs Node 18 or later.
+
+```bash
+node tools/serve.mjs             # local preview
+node tools/sync-layout.mjs       # run after editing partials/, assets/ or any page
+node tools/qa.mjs                # links, metadata, calculations
+node tools/content-qa.mjs        # page content
 ```
 
-`tools/content-qa.mjs` enforces the 101-page inventory, the 56 tool and 13
-hub content structures, a 400-word minimum and 550-word average across tool
-guides, canonical SVG favicon declarations, internal next-step links, and
-checks for placeholders, duplicate paragraphs, and repeated 12-word passages.
-The exact current minimum and average for completed tool guidance are printed by
-the content QA run.
+`sync-layout.mjs` writes the header and footer into every page, stamps asset versions, and refreshes breadcrumbs, `sitemap.xml` and `llms.txt`. Do not edit those by hand.
 
-Canonical site: https://datastoragelab.com/
+Read `handover.md` before changing anything. Older records are in `docs/`.
 
-Contact: [canghun13@naver.com](mailto:canghun13@naver.com)
+Contact: canghun13@naver.com

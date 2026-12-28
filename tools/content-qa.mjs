@@ -73,7 +73,11 @@ check(existsSync(join(root, 'assets/favicon.svg')), 'assets/favicon.svg is missi
 const favicon = existsSync(join(root, 'assets/favicon.svg')) ? read('assets/favicon.svg') : '';
 check(/^<svg\b/i.test(favicon.trim()) && /xmlns=["']http:\/\/www\.w3\.org\/2000\/svg["']/i.test(favicon) && /viewBox=/i.test(favicon), 'favicon.svg is not a valid standalone SVG');
 
-const requiredToolSections = ['decide', 'prepare', 'method', 'interpret', 'example', 'limits', 'next'];
+const requiredToolSections = ['method', 'interpret', 'example', 'limits', 'next'];
+// Length is a floor against empty pages, not a target. A higher floor once led to
+// padded sentences, so repetition is checked instead.
+const minimumToolWords = 200;
+const maximumNameRepeats = 5;
 const toolWordCounts = [];
 const paragraphOwners = new Map();
 const ngramOwners = new Map();
@@ -84,10 +88,13 @@ for (const path of toolPages) {
   const visible = stripHtml(content);
   const count = words(visible).length;
   toolWordCounts.push({ path, count });
-  check(count >= 400, `${path}: explanatory content has ${count} words; minimum is 400`);
+  check(count >= minimumToolWords, `${path}: explanatory content has ${count} words; minimum is ${minimumToolWords}`);
+  const toolName = stripHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? '');
+  const repeats = visible.split(toolName).length - 1;
+  check(repeats <= maximumNameRepeats, `${path}: guidance repeats the tool name ${repeats} times`);
   for (const name of requiredToolSections) {
     const block = content.match(new RegExp(`<div\\b[^>]*data-content-section=["']${name}["'][^>]*>([\\s\\S]*?)<\\/div>`, 'i'))?.[1] ?? '';
-    check(words(stripHtml(block)).length >= 25, `${path}: ${name} section is missing or too short`);
+    check(words(stripHtml(block)).length >= 15, `${path}: ${name} section is missing or too short`);
   }
   const nextBlock = content.match(/<div\b[^>]*data-content-section=["']next["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] ?? '';
   check(/<a\b[^>]*href=["']\//i.test(nextBlock), `${path}: next steps need an internal link`);
@@ -109,7 +116,6 @@ for (const path of toolPages) {
 const toolAverage = toolWordCounts.length
   ? toolWordCounts.reduce((sum, item) => sum + item.count, 0) / toolWordCounts.length
   : 0;
-check(toolAverage >= 550, `Tool explanatory content averages ${toolAverage.toFixed(1)} words; minimum average is 550`);
 
 const requiredHubSections = ['start', 'workflow', 'prepare', 'next'];
 for (const path of hubPages) {
@@ -123,6 +129,10 @@ for (const path of hubPages) {
   }
 }
 
+for (const path of [...guidePages, ...referencePages, ...comparisonPages]) {
+  const count = words(stripHtml(read(path).match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '')).length;
+  check(count >= 280, `${path}: article has ${count} words; minimum is 280`);
+}
 for (const path of [...guidePages, ...referencePages, ...comparisonPages, ...basicPages]) {
   const html = read(path);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';

@@ -1,0 +1,11 @@
+# GitHub Pages turns Markdown files into public pages by default.
+# These are internal files and must not be published.
+exclude:
+  - README.md
+  - handover.md
+  - docs
+  - partials
+  - tools/qa.mjs
+  - tools/content-qa.mjs
+  - tools/serve.mjs
+  - tools/sync-layout.mjs

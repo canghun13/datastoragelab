@@ -46,7 +46,7 @@ function render(plan) {
   document.querySelector('[data-backup-plan]').textContent = `${plan.localBackupTb.toFixed(1)} TB across local backup target(s)${plan.offsiteTb ? ` plus ${plan.offsiteTb.toFixed(1)} TB offsite` : ''}. RAID does not replace this independent backup.`;
   document.querySelector('[data-network]').textContent = `${plan.network.tier}. ${plan.network.note}`;
   document.querySelector('[data-headroom]').textContent = plan.capacityWarning;
-  document.querySelector('[data-budget]').textContent = `${formatUsd(plan.budget.low)}–${formatUsd(plan.budget.high)} planning range, excluding taxes and unentered services. ${plan.budgetText}`;
+  document.querySelector('[data-budget]').textContent = `${formatUsd(plan.budget.low)}–${formatUsd(plan.budget.high)} planning range for the enclosure, primary drives, local backup drives, UPS and network parts. Taxes and cloud fees are extra. ${plan.budgetText}`;
   document.querySelector('[data-upload-warning]').textContent = plan.uploadWarning;
   document.querySelector('[data-unit-note]').textContent = plan.unitNote;
   document.querySelector('[data-equipment]').innerHTML = plan.equipment.map((item) => `<li>${item}</li>`).join('');

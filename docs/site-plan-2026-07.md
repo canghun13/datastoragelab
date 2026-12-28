@@ -1,3 +1,5 @@
+> Archived 2026-12-28. This is the July 2026 launch plan (63 pages). It no longer describes the live site.
+
 # Data Storage Lab — Information Architecture and Development Plan
 
 Status: approved planning baseline for implementation

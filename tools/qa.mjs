@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { calculatePlan } from '../assets/js/planner-core.mjs';
 import { calculateTool } from '../assets/js/phase2-tools.mjs';
 import { calculateNasTool } from '../assets/js/phase3-tools.mjs';
-import { calculateBackup } from '../assets/js/backup-tools.mjs';
+import { calculateBackup, changedShare } from '../assets/js/backup-tools.mjs';
 import { calculateNetwork } from '../assets/js/network-tools.mjs';
 import { calculateCost } from '../assets/js/cost-tools.mjs';
 import { calculateLifespan, calculateConverter, calculateCache, calculateVm, calculateRemaining, normalizeCapacityToGB, normalizeEnduranceToTBW, normalizeExistingWritesToTBW } from '../assets/js/ssd-endurance-tools.mjs';
@@ -32,12 +32,16 @@ const expected = [
 ];
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
+const near = (actual, expectedValue, label) => check(Math.abs(actual - expectedValue) < 1e-6, `${label}: expected ${expectedValue}, got ${actual}`);
 const file = (path) => readFileSync(join(root, path), 'utf8');
+const layoutCheck = spawnSync(process.execPath, ['tools/sync-layout.mjs', '--check'], { cwd: root, encoding: 'utf8' });
+check(layoutCheck.status === 0, layoutCheck.stderr.trim());
 function allFiles(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? allFiles(join(dir, entry.name)) : [join(dir, entry.name)]); }
 
 for (const relativePath of expected) {
   check(existsSync(join(root, relativePath)), `${relativePath}: expected public page missing`);
   const html = file(relativePath);
+  check((html.match(/<header class="site-header"/g) ?? []).length === 1 && (html.match(/<footer class="site-footer"/g) ?? []).length === 1, `${relativePath}: static header or footer missing`);
   check(!/TODO|Lorem ipsum|placeholder text|href=["']#["']/i.test(html), `${relativePath}: placeholder, TODO, or empty anchor found`);
   check(!/�/.test(html), `${relativePath}: encoding replacement character found`);
   const title = html.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim();
@@ -82,7 +86,7 @@ const ssdTools = ['ssd-endurance-lifespan-calculator','tbw-dwpd-converter','nas-
 check(/\.ssd-unit-group\s*\{[^}]*flex-wrap:\s*wrap/.test(nasToolCss), 'SSD unit groups must wrap instead of crushing numeric input space');
 check(/\.ssd-unit-group\s*>\s*input[^}]*min-width:\s*min\(100%,\s*7\.5rem\)/.test(nasToolCss), 'SSD numeric controls must retain minimum editing space');
 check(!/\.ssd-unit-select,\s*\.ssd-unit-addon\s*\{[^}]*108px/.test(nasToolCss), 'SSD units must not monopolize a narrow field with a fixed 108px width');
-for (const slug of ssdTools) check(file(`tools/ssd-endurance/${slug}/index.html`).includes('styles.css?v=20261116'), `${slug}: SSD readable-input stylesheet cache key missing`);
+
 check(file('partials/header.html').includes(`href="${ssdHub}"`), 'Header Tools menu is missing SSD Endurance');
 check(file('tools/index.html').includes(`href="${ssdHub}"`), 'Tools directory is missing SSD Endurance');
 check(file('guides/index.html').includes('/guides/ssd-endurance-for-nas-cache-vms-backups/'), 'Guides index is missing G11');
@@ -111,7 +115,6 @@ for (const slug of fieldTools) {
   check(page.includes(fieldHub), `${slug}: return link to H10 missing`);
 }
 check(h10.includes('/guides/field-media-offload-verification-workflow/') && h10.includes('/reference/field-media-copy-verification-checklist/'), 'H10 is missing its guide or reference');
-check(file('assets/js/components.js').includes('data-field-media-home-card'), 'Home integration is missing the field-production entry point');
 const externalHub = '/tools/external-storage/';
 const externalTools = ['drive-enclosure-compatibility-checker', 'connection-bottleneck-planner', 'usb-power-budget-checker', 'port-topology-planner', 'performance-troubleshooter'];
 check(file('partials/header.html').includes(`href="${externalHub}"`), 'Header Tools menu is missing External Storage');
@@ -126,9 +129,8 @@ for (const slug of externalTools) {
   check(page.includes(externalHub), `${slug}: return link to H11 missing`);
 }
 check(h11.includes('/guides/how-to-plan-an-external-storage-connection/') && h11.includes('/reference/usb-thunderbolt-storage-path-reference/'), 'H11 is missing its guide or reference');
-check(file('assets/js/components.js').includes('data-external-storage-home-card'), 'Home integration is missing the external-storage entry point');
-for (const path of ['tools/field-media/media-offload-time-planner/index.html', 'tools/cost-power/das-vs-nas-cost-calculator/index.html', 'tools/network-performance/local-network-transfer-time-calculator/index.html']) check(file(path).includes('components.js?v=20260814'), `${path}: external-storage discovery cache marker missing`);
-check(file('index.html').includes('components.js?v=20260831'), 'Home shared-component cache marker is stale');
+
+
 const developerHub = '/tools/developer-storage/';
 const developerTools = ['git-lfs-storage-bandwidth-planner', 'ci-artifact-retention-planner', 'build-cache-capacity-planner', 'container-registry-retention-planner', 'runner-disk-capacity-checker'];
 check(file('partials/header.html').includes(`href="${developerHub}"`), 'Header Tools menu is missing Developer Build Storage');
@@ -143,8 +145,7 @@ for (const slug of developerTools) {
   check(page.includes(developerHub), `${slug}: return link to H12 missing`);
 }
 check(h12.includes('/guides/how-to-plan-storage-for-git-lfs-ci-builds/') && h12.includes('/reference/developer-build-storage-formulas/'), 'H12 is missing its guide or reference');
-check(file('assets/js/components.js').includes('data-developer-storage-home-card'), 'Home integration is missing the developer-storage entry point');
-for (const path of ['tools/backup-planning/backup-retention-calculator/index.html', 'tools/cost-power/full-storage-system-budget-planner/index.html']) check(file(path).includes('components.js?v=20260824'), `${path}: developer-storage discovery cache marker missing`);
+
 const postgresqlHub = '/tools/postgresql-storage/';
 const postgresqlTools = ['vacuum-full-disk-space-checker', 'index-build-reindex-space-planner', 'wal-retention-replication-slot-planner', 'base-backup-storage-transfer-planner'];
 check(file('partials/header.html').includes(`href="${postgresqlHub}"`), 'Header Tools menu is missing PostgreSQL Maintenance Storage');
@@ -159,13 +160,15 @@ for (const slug of postgresqlTools) {
   check(page.includes(postgresqlHub), `${slug}: return link to H13 missing`);
 }
 check(h13.includes('/guides/how-to-plan-postgresql-maintenance-storage/') && h13.includes('/reference/postgresql-maintenance-storage-formulas/'), 'H13 is missing its guide or reference');
-check(file('assets/js/components.js').includes('data-postgresql-storage-home-card'), 'Home integration is missing the PostgreSQL entry point');
-for (const path of ['index.html', 'tools/backup-planning/backup-verification-schedule-planner/index.html', 'tools/network-performance/backup-window-calculator/index.html', 'tools/ssd-endurance/vm-container-ssd-endurance-planner/index.html', 'tools/index.html', 'guides/index.html', 'reference/index.html']) check(file(path).includes('components.js?v=20260831'), `${path}: PostgreSQL discovery cache marker missing`);
+
 const cachePage = file('tools/ssd-endurance/nas-ssd-cache-endurance-planner/index.html');
 check(cachePage.includes('data-mode-field="measured"') && cachePage.includes('data-mode-field="estimated"') && cachePage.includes('Measured cache host writes') && cachePage.includes('Estimated NAS ingest'), 'Cache planner mode controls are incomplete');
 for (const jsPath of allFiles(join(root, 'assets', 'js')).filter((path) => /\.m?js$/.test(path))) { const result = spawnSync(process.execPath, ['--check', jsPath], { encoding: 'utf8' }); check(result.status === 0, `JavaScript syntax error in ${relative(root, jsPath)}: ${result.stderr}`); }
 const baseInput = { dataSize: 4, growthRate: 20, years: 5, devices: 3, users: 2, importantData: 85, retention: 'balanced', localCopies: '1', offsite: 'yes', tolerance: 'single', budget: 'balanced', uploadMbps: 20, lanMbps: '1000', headroom: 25 };
-check(calculatePlan(baseInput).plan?.usableTb > 4, 'Phase 1 normal household calculation failed'); check(calculatePlan({ ...baseInput, dataSize: -1 }).errors.dataSize, 'Phase 1 invalid input validation failed');
+check(calculatePlan(baseInput).plan?.usableTb > 4, 'Phase 1 normal household calculation failed'); const pricedPlan = calculatePlan({ ...baseInput, pricePerTb: 45 }).plan;
+near(pricedPlan.budget.low, 2490, 'Planner budget: 800 + (24 + 13.536) x 45');
+check(calculatePlan({ ...baseInput, pricePerTb: '' }).errors.pricePerTb && calculatePlan({ ...baseInput, pricePerTb: 0 }).errors.pricePerTb, 'Planner accepted an empty or zero drive price');
+check(calculatePlan({ ...baseInput, dataSize: -1 }).errors.dataSize, 'Phase 1 invalid input validation failed');
 const cases = [
   ['growth', { current: 4, rate: 20, years: 5, headroom: 25, method: 'percent', amount: 0 }], ['growth', { current: .01, rate: 0, years: 1, headroom: 0, method: 'amount', amount: 0 }], ['growth', { current: 1000, rate: 50, years: 10, headroom: 50, method: 'percent', amount: 0 }],
   ['creator', { current: 120, work: 30, rate: 15, years: 5, headroom: 25, copies: 2, mode: 'video' }], ['creator', { current: 1, work: 1, rate: 0, years: 1, headroom: 0, copies: 1, mode: 'photo' }], ['creator', { current: 500, work: 100, rate: 30, years: 10, headroom: 50, copies: 3, mode: 'video' }],
@@ -185,17 +188,58 @@ const nasCases = [
 ];
 for (const [kind,input] of nasCases) check(calculateNasTool(kind,input).result, `${kind}: Phase 3 valid calculation failed`);
 for (const kind of ['bay','raid','expansion','media']) check(Object.keys(calculateNasTool(kind,{required:-1,current:-1,rate:-1,years:1,headroom:0,ceiling:1,drives:1,drive:1,capacity:-1,active:1,free:0,usable:1,work:1,layout:'mirror',protection:'single',need:'capacity',backup:'yes',performance:'low',noise:'low',budget:'limited',array:'yes',writes:'low',rebuild:'important',docs:'yes'}).errors).length, `${kind}: Phase 3 invalid input was accepted`);
-const backupTools = [
-  ['3-2-1 plan generator', 'topology'], ['local, cloud, or hybrid selector', 'topology'], ['retention calculator', 'retention'], ['snapshot planner', 'retention'],
-  ['offsite capacity planner', 'offsite'], ['frequency selector', 'frequency'], ['recovery time estimator', 'recovery'], ['verification schedule planner', 'verify']
-];
-for (const [label, kind] of backupTools) {
-  const standard = { data: 4, rate: 5, period: 12, copies: 2, speed: 100 };
-  const minimal = { data: .01, rate: 0, period: 1, copies: 1, speed: 1 };
-  const large = { data: 1000, rate: 50, period: 120, copies: 3, speed: 10000 };
-  for (const input of [standard, minimal, large]) check(calculateBackup(kind, input).result, `${label}: Phase 4 valid calculation failed`);
-  check(Object.keys(calculateBackup(kind, { ...standard, data: -1, speed: 0 }).errors).length, `${label}: Phase 4 invalid input was accepted`);
+const backupCases = {
+  topology: { data: 4, rate: 5, period: 12, copies: 1, separate: 'yes', offsite: 'no' },
+  architecture: { data: 4, rate: 5, period: 12, download: 300, deadline: 24, site: 'yes' },
+  retention: { data: 4, rate: 1, daily: 14, weekly: 8, monthly: 12, copies: 2 },
+  snapshot: { data: 4, rate: 1, period: 30, capacity: 8 },
+  offsite: { data: 4, rate: 5, period: 12, copies: 2, upload: 40 },
+  frequency: { data: 4, rate: 1, period: 24, speed: 100 },
+  verify: { data: 4, period: 90, copies: 2, speed: 400 },
+  recovery: { data: 4, speed: 100, period: 60 }
+};
+for (const [kind, input] of Object.entries(backupCases)) {
+  check(calculateBackup(kind, input).result, `${kind}: backup calculation failed`);
+  for (const name of Object.keys(input)) for (const bad of [undefined, '', 'x', -1]) {
+    const output = calculateBackup(kind, { ...input, [name]: bad });
+    check(output.errors[name] && !output.result, `${kind}.${name}: invalid ${String(bad)} was accepted`);
+  }
 }
+const backup = (kind, changes = {}) => calculateBackup(kind, { ...backupCases[kind], ...changes }).result;
+// Expected values below were worked out by hand, not copied from the tool.
+check(backup('topology').metrics[1][1] === '6.40 TB' && backup('topology').title.startsWith('2 gaps'), '3-2-1: 4 TB + 12 x 0.2 TB, two gaps');
+check(backup('topology', { copies: 2, offsite: 'yes' }).title === 'This plan meets 3-2-1', '3-2-1: complete plan');
+check(backup('topology', { copies: 0, separate: 'yes', offsite: 'yes' }).title.startsWith('3 gaps'), '3-2-1: no backup cannot satisfy any part');
+check(backup('architecture').metrics[0][1] === 'Hybrid', 'Architecture: 37 h download misses 24 h');
+check(backup('architecture', { deadline: 48 }).metrics[0][1] === 'Cloud', 'Architecture: 37 h download fits 48 h');
+check(backup('architecture', { site: 'no' }).metrics[0][1] === 'Local', 'Architecture: replaceable data stays local');
+near(changedShare(1, 1), 0.01, 'Changed share, one day'); near(changedShare(1, 2), 0.0199, 'Changed share, two days'); near(changedShare(100, 5), 1, 'Changed share cap');
+check(backup('retention', { daily: 10, weekly: 0, monthly: 0 }).metrics[1][1] === '0.40 TB', 'Retention: 10 days x 40 GB');
+check(backup('retention', { daily: 10, weekly: 0, monthly: 0 }).metrics[2][1] === '8.80 TB', 'Retention: copies multiply the total');
+check(backup('snapshot').metrics[0][1] === '1.20 TB' && backup('snapshot').metrics[2][1] === '60 days', 'Snapshot: 30 x 40 GB, 2.4 TB of room under 80%');
+check(calculateBackup('snapshot', { ...backupCases.snapshot, capacity: 3 }).errors.capacity, 'Snapshot: volume smaller than its data');
+check(backup('offsite').metrics[1][1] === '12.8 TB' && backup('offsite').metrics[2][1] === '11.6 days', 'Offsite: 32,000,000 Mb at 32 Mbps');
+check(backup('frequency').metrics[0][1] === 'Every 12 hours', 'Frequency: a daily job plus its run time exceeds 24 h');
+check(backup('frequency', { rate: 100, speed: 1 }).title === 'This link cannot meet that limit', 'Frequency: impossible link');
+check(backup('verify').title === 'Test one destination every 45 days', 'Verify: 90 days over two destinations');
+check(backup('recovery', { data: 1, speed: 800 }).title === 'Allow about 3.8 hours to recover', 'Recovery: 2.78 h + 1 h');
+const raidUsable = (layout, drives) => calculateNasTool('raid', { layout, drives, drive: 12 }).result?.metrics[1][1];
+check(raidUsable('mirror', 2) === '12.0 TB' && raidUsable('mirror', 4) === '24.0 TB' && raidUsable('mirror', 8) === '48.0 TB', 'Mirrored pairs must use half the drives');
+check(calculateNasTool('raid', { layout: 'mirror', drives: 3, drive: 12 }).errors.drives, 'Mirrored pairs need an even count');
+check(raidUsable('single', 4) === '12.0 TB' && raidUsable('dual', 6) === '24.0 TB', 'Parity overhead');
+const bays = (required, headroom, protection) => calculateNasTool('bay', { required, headroom, ceiling: 24, protection }).result.rows;
+check(bays(16, 25, 'mirror')[1][1] === '10 TB drives' && bays(16, 25, 'single')[1][1] === '7 TB drives', 'Bay planner: 20 TB target');
+check(bays(10, 10, 'mirror')[0][1] === '11 TB drives', 'Bay planner must not round 11.000000000000002 up to 12');
+check(calculateNasTool('protection', { drives: 1, need: 'capacity', backup: 'yes' }).errors.drives, 'One drive cannot be protected');
+const archive = calculateTool('creator', { current: 100, work: 10, rate: 10, years: 3, headroom: 0, copies: 1, mode: 'video' }).result.metrics[1][1];
+check(archive === '3.31 TB', `Creator archive must add every year (1 + 1.1 + 1.21), got ${archive}`);
+const versions = calculateTool('backup', { current: 1, work: 2, rate: 5, growth: 0, years: 3, retention: 10, headroom: 0 }).result.metrics;
+check(versions[1][1] === '1.00 TB', 'Computer backup: 2 TB x 5% x 10 months');
+check(calculateTool('office', { current: 40, work: 40, concurrent: 10, rate: 20, years: 5, headroom: 30 }).result.title === 'Specify 8 bays with 22 TB minimum drives', 'Office: 129.4 TB over six data drives');
+const tierOf = (perUser, storage, efficiency = 80) => calculateNetwork('tier', { data: 1, users: 1, perUser, storage, efficiency }).result.metrics[2][1];
+check(tierOf(800, 9000) === '1GbE' && tierOf(801, 9000) === '2.5GbE' && tierOf(9000, 1600) === '2.5GbE' && tierOf(8001, 20000) === '25GbE', 'Network tier: overhead counted once and capped by storage');
+const replacements = (years, age) => calculateCost('reserve', { a: 4, b: 100, c: 0, d: years, e: 0, f: age }).result.rows[1][1];
+check(replacements(5, 5) === 4 && replacements(10, 5) === 8 && replacements(1, 5) === 1, 'Replacement count must grow with the horizon');
 const networkTools = [
   ['cloud transfer', 'cloud', { data: 4, upload: 40, download: 300, efficiency: 75, throttle: 0, active: 12 }],
   ['local transfer', 'local', { data: 2, link: 1000, source: 900, destination: 800, efficiency: 80 }],
@@ -221,9 +265,9 @@ check(cloudExpected.metrics[2][1] === '24.7 days', 'Cloud default scheduled uplo
 check(cloudExpected.rows[1][1] === '39.5 hours', 'Cloud default restore changed');
 check(calculateNetwork('cloud', { ...cloudDefaults, throttle: 10 }).result.title === 'Initial upload: 37.0 days', 'Cloud throttle regression');
 check(calculateNetwork('cloud', { ...cloudDefaults, active: 24 }).result.metrics[2][1] === '12.3 days', 'Cloud 24-hour schedule regression');
-const costTools=[['nascloud',{a:900,b:1200,c:180,d:45,e:250}],['dasnas',{a:300,b:700,c:1400,d:2,e:250}],['drive',{a:220,b:12,c:4,d:1,e:10}],['electricity',{a:75,b:42,c:8,d:.18,e:5}],['reserve',{a:4,b:220,c:2,d:5,e:20}],['ups',{a:120,b:30,c:.7,d:15,e:80}],['budget',{a:900,b:1000,c:500,d:450,e:240}]];
+const costTools=[['nascloud',{a:900,b:1200,c:180,d:45,e:250}],['dasnas',{a:300,b:700,c:1400,d:2,e:250}],['drive',{a:220,b:12,c:4,d:1,e:10}],['electricity',{a:75,b:42,c:8,d:.18,e:5}],['reserve',{a:4,b:220,c:2,d:10,e:20,f:5}],['ups',{a:120,b:30,c:.7,d:15,e:80}],['budget',{a:900,b:1000,c:500,d:450,e:240}]];
 for(const [kind,input] of costTools){for(const value of [input,{...input,a:1},{...input,a:10000}])check(calculateCost(kind,value).result,`${kind}: final cost calculation failed`);check(Object.keys(calculateCost(kind,{...input,a:-1}).errors).length,`${kind}: invalid cost input was accepted`);}
-const zeroCostInputs={nascloud:{a:0,b:1200,c:180,d:45,e:250},dasnas:{a:300,b:700,c:1400,d:0,e:250},drive:{a:220,b:0,c:4,d:1,e:10},electricity:{a:0,b:0,c:8,d:.18,e:5},reserve:{a:4,b:220,c:2,d:0,e:20},ups:{a:120,b:30,c:0,d:15,e:80},budget:{a:0,b:0,c:0,d:0,e:240}};
+const zeroCostInputs={nascloud:{a:0,b:1200,c:180,d:45,e:250},dasnas:{a:300,b:700,c:1400,d:0,e:250},drive:{a:220,b:0,c:4,d:1,e:10},electricity:{a:0,b:0,c:8,d:.18,e:5},reserve:{a:4,b:220,c:2,d:0,e:20,f:5},ups:{a:120,b:30,c:0,d:15,e:80},budget:{a:0,b:0,c:0,d:0,e:240}};
 for(const [kind,input] of Object.entries(zeroCostInputs))check(Object.keys(calculateCost(kind,input).errors).length,`${kind}: required zero cost input was accepted`);
 for(const [kind,input] of costTools){
   for(const name of Object.keys(input))for(const invalid of [undefined,null,'',' ',NaN,Infinity,-Infinity,-1]){
@@ -233,10 +277,10 @@ for(const [kind,input] of costTools){
 }
 const costDefaultExpected=[
   ['Cloud is lower in entered five-year cost',['$3,000','$2,950','$50']],
-  ['NAS is lower in entered initial cost',['$1,700','$1,650','$50']],
+  ['DAS is lower in entered initial cost',['$1,700','$2,350','$650']],
   ['$27 per usable TB',['48.0 TB','36.0 TB','$968']],
   ['About $84 per year',['53.0 W','464 kWh','$418']],
-  ['Reserve $58 per year',['$291','$5','$243']],
+  ['Reserve $257 per year',['$2,575','$21','$268']],
   ['Specify at least 250 VA and 175 W',['156 W','223 VA','49 Wh']],
   ['Target initial budget: $2,850',['$2,850','$3,570','$4,050']]
 ];
@@ -248,10 +292,6 @@ for(const [index,[kind,input]] of costTools.entries()){
 check(calculateCost('electricity',{a:75,b:42,c:0,d:.18,e:5}).result.metrics[0][1]==='42.0 W','Electricity explicit zero active hours must remain valid');
 check(calculateCost('nascloud',{a:900,b:1200,c:0,d:45,e:0}).result.metrics[0][1]==='$2,100','NAS/cloud explicit zero allowances must remain valid');
 check(calculateCost('budget',{a:900,b:1000,c:500,d:450,e:0}).result.metrics[2][1]==='$2,850','Budget explicit zero recurring cost must remain valid');
-for(const path of expected.filter(page=>/cost-power\/(nas-vs|das-vs|drive-cost|storage-electricity|drive-replacement|ups-size|full-storage)/.test(page))){
-  const version=path.includes('drive-cost-per-usable-tb')?'20261022':path.includes('ups-size-runtime')?'20261028':'20261015';
-  check(file(path).includes(`cost-tools.mjs?v=${version}`),`${path}: current cost tool cache marker missing`);
-}
 const driveDefaults={a:220,b:12,c:4,d:1,e:10};
 for(const [label,changes,field] of [
   ['all capacity is overhead',{d:4},'d'],['overhead exceeds count',{d:5},'d'],
@@ -372,7 +412,7 @@ check(calculateConverter({...enduranceCases[1][2],waf:''}).result?.logical===nul
 check(calculateRemaining({...remainingUnitAudit,smart:''}).result, 'Optional blank SMART observation must remain optional');
 for (const slug of ssdTools) {
   const version = slug === 'ssd-remaining-endurance-planner' ? '20261130' : '20261109';
-  check(file(`tools/ssd-endurance/${slug}/index.html`).includes(`ssd-endurance-tools.mjs?v=${version}`), `${slug}: current SSD module cache marker missing`);
+
 }
 const remainingForecast = calculateRemaining(remainingUnitAudit).result;
 check(Math.abs(remainingForecast.usage-19.166666666666668)<1e-9 && remainingForecast.measured===.5 && remainingForecast.future===.55 && remainingForecast.remaining===365 && Math.abs(remainingForecast.days-663.6363636363636)<1e-9 && remainingForecast.smart===20 && remainingForecast.date instanceof Date && remainingForecast.prepare instanceof Date && Math.abs((remainingForecast.date-remainingForecast.prepare)/86400000-60)<1e-8, 'Remaining default forecast/lead/SMART evidence is incorrect');
@@ -619,12 +659,12 @@ check(calculateVacuum({...postgresqlEvidenceCases[0][1], reservePercent:''}).err
 const walExplicitUncapped = calculateWal({...postgresqlEvidenceCases[2][1], slotCapGB:0}).result;
 check(!walExplicitUncapped.slotCapEnabled && walExplicitUncapped.hoursToSlotCap===Infinity, 'WAL explicit zero no-cap contract changed');
 check(calculateWal({...postgresqlEvidenceCases[2][1], slotCapGB:''}).errors?.slotCapGB, 'WAL absent cap became explicit uncapped evidence');
-for (const slug of postgresqlTools) check(file(`tools/postgresql-storage/${slug}/index.html`).includes('postgresql-storage-tools.mjs?v=20261123'), `${slug}: missing PostgreSQL evidence lifecycle cache marker`);
+
 for (const path of expected.filter((page) => /storage-needs\/(annual|creator|computer|small-office|media-library)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
 for (const path of expected.filter((page) => /nas-configuration\/(nas-bay|raid-capacity|raid-protection|nas-expansion|hdd-vs|cmr-vs)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
 for (const path of expected.filter((page) => /backup-planning\/(3-2-1|local-cloud|backup-retention|snapshot|offsite|backup-frequency|recovery-time|backup-verification)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
-for (const path of expected.filter((page) => /network-performance\/(cloud-backup|local-network|backup-window|network-tier|concurrent-user|video-editing)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); check(html.includes('network-tools.mjs?v=20261009'), `${path}: network result-state fix cache marker missing`); }
-for (const path of expected.filter((page) => /external-storage\/(drive-enclosure|connection-bottleneck|usb-power|port-topology|performance-troubleshooter)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); const version=path.includes('drive-enclosure')?'20261221':'20261103'; check(html.includes(`external-storage-tools.mjs?v=${version}`), `${path}: external result-integrity fix cache marker missing`); }
+
+
 for (const path of expected.filter((page) => /developer-storage\/(git-lfs|ci-artifact|build-cache|container-registry|runner-disk)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
 for (const path of expected.filter((page) => /postgresql-storage\/(vacuum-full|index-build|wal-retention|base-backup)/.test(page))) { const html = file(path); check(/data-copy-results/.test(html) && /data-print-results/.test(html) && /data-reset-tool/.test(html), `${path}: Copy, Print, or Reset missing`); }
 for (const path of expected.filter((page) => /cost-power\/(nas-vs|das-vs|drive-cost|storage-electricity|drive-replacement|ups-size|full-storage)/.test(page))) check(/data-cost-shell/.test(file(path)), `${path}: cost workbench shell missing`);
